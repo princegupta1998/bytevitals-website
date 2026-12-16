@@ -134,3 +134,4 @@ next.config.ts         security headers and redirects
 - Animations: GSAP (with ScrollTrigger and SplitText) and Lenis. All scroll animations are declared with `data-anim` attributes and created in page order, so pinned sections never throw off later animations.
 - Visitors with "reduce motion" enabled get a calm, static version.
 - If JavaScript fails to load, all content is still shown after 5 seconds.
+# bytevitals-website
