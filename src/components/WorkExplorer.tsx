@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
 import { byIndustry, domainOf, industries, type PortfolioItem } from "@/lib/portfolio";
 import Icon from "./Icon";
 import SitePreview from "./SitePreview";
@@ -29,22 +28,26 @@ export default function WorkExplorer() {
     return () => io.disconnect();
   }, []);
 
-  // Floating preview follows the cursor.
+  // Floating preview follows the cursor (mouse only) with a light easing loop.
   useEffect(() => {
     const el = prevRef.current;
     if (!el || !window.matchMedia("(pointer: fine)").matches) return;
-    const x = gsap.quickTo(el, "x", { duration: 0.55, ease: "power3" });
-    const y = gsap.quickTo(el, "y", { duration: 0.55, ease: "power3" });
-    const move = (e: MouseEvent) => { x(e.clientX); y(e.clientY); };
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const loop = () => {
+      x += (tx - x) * 0.18;
+      y += (ty - y) * 0.18;
+      el.style.setProperty("--x", `${x}px`);
+      el.style.setProperty("--y", `${y}px`);
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(loop) : 0;
+    };
+    const move = (e: MouseEvent) => {
+      tx = e.clientX;
+      ty = e.clientY;
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
     window.addEventListener("mousemove", move);
-    return () => window.removeEventListener("mousemove", move);
+    return () => { window.removeEventListener("mousemove", move); cancelAnimationFrame(raf); };
   }, []);
-
-  useEffect(() => {
-    const el = prevRef.current;
-    if (!el) return;
-    gsap.to(el, { scale: hover ? 1 : 0, rotate: hover ? -3 : 0, opacity: hover ? 1 : 0, duration: hover ? 0.55 : 0.35, ease: "expo.out" });
-  }, [hover]);
 
   return (
     <div className="wx">
@@ -97,7 +100,7 @@ export default function WorkExplorer() {
         ))}
       </div>
 
-      <div className="wx-float" ref={prevRef} aria-hidden="true">
+      <div className={`wx-float${hover ? " on" : ""}`} ref={prevRef} aria-hidden="true">
         {hover && <SitePreview p={hover} sizes="420px" />}
       </div>
     </div>

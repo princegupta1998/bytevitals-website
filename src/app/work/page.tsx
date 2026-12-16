@@ -5,6 +5,9 @@ import FeaturedWork from "@/components/FeaturedWork";
 import WorkExplorer from "@/components/WorkExplorer";
 import { FinalCta, Head, PageHero } from "@/components/Sections";
 import { cases } from "@/lib/content";
+
+/** Case-study write-ups appear here once real ones are added (sample entries stay hidden). */
+const realCases = cases.filter((c) => !c.sample);
 import { industries, isStore, portfolio, workCountries } from "@/lib/portfolio";
 import { pageMeta } from "@/lib/seo";
 
@@ -45,11 +48,12 @@ export default function WorkPage() {
         </div>
       </section>
 
+      {realCases.length > 0 && (
       <section className="sec light-sec" data-theme="light" id="case-studies" style={{ paddingTop: 0 }}>
         <div className="c">
           <Head kicker="Case studies" title="How we approach a project" sub="The challenge, what we did and what changed afterwards." />
           <div className="work-grid" data-anim="stagger">
-            {cases.map((c) => (
+            {realCases.map((c) => (
               <Link key={c.slug} href={`/work/${c.slug}`} className={`wcard ${c.theme === "dark" ? "" : c.theme}`} data-cursor="View">
                 <CaseMockup kind={c.mock} />
                 <div className="ci">
@@ -60,9 +64,9 @@ export default function WorkPage() {
               </Link>
             ))}
           </div>
-          {cases.some((c) => c.sample) && <p className="pnote" style={{ marginTop: 28 }}>Case studies marked as samples are placeholders for layout and will be replaced with detailed write-ups of real client projects.</p>}
         </div>
       </section>
+      )}
       <FinalCta kind="contact" title="Don't see your industry? We'd love to learn it." sub="Every project starts with understanding your buyers. Tell us about your business and we'll reply within 4 working hours." />
     </>
   );

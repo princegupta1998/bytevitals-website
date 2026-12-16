@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import type { Faq as FaqT } from "@/lib/services";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { requestScrollRefresh } from "@/lib/motion-lib";
 
 export default function Faq({ items, firstOpen = true }: { items: FaqT[]; firstOpen?: boolean }) {
   const [open, setOpen] = useState<number | null>(firstOpen ? 0 : null);
   const toggle = (i: number) => {
     setOpen((o) => (o === i ? null : i));
-    window.setTimeout(() => ScrollTrigger.refresh(), 650);
+    window.setTimeout(requestScrollRefresh, 650);
   };
   return (
     <div>

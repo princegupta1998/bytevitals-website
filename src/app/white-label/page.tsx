@@ -6,10 +6,14 @@ import JsonLd from "@/components/JsonLd";
 import { FinalCta, Head, HeroButtons, Kicker, PageHero } from "@/components/Sections";
 import { agencyFaqs } from "@/lib/content";
 import { faqSchema, pageMeta, serviceSchema } from "@/lib/seo";
+import { domainOf, portfolio } from "@/lib/portfolio";
+
+/** Projects delivered for clients outside India, plus agency work. */
+const intl = ["tripod-global", "meed-metals", "rana-canada", "sanctuaire-exotique", "kefilwe-tsela", "nebula-agency"].map((id) => portfolio.find((p) => p.id === id)!);
 
 export const metadata: Metadata = pageMeta({
   title: "White-Label Web Development, SEO & Content for Agencies",
-  description: "White-label Shopify, WordPress, SEO and content services for agencies in the USA, UK, Australia and UAE. NDA first, your branding, 4+ hours of time overlap and dedicated resources.",
+  description: "White-label Shopify, WordPress, SEO and content services for agencies in the USA, UK, Australia and UAE. NDA first, your branding, daily updates in your time zone and dedicated resources.",
   path: "/white-label",
 });
 
@@ -25,7 +29,7 @@ const offers = [
 const promises = [
   { icon: "shield", title: "NDA before we start", text: "Signed before any work. We never contact your clients, and your client list stays private." },
   { icon: "brand", title: "Your brand on everything", text: "Reports, documents, staging links and handovers carry your agency's branding." },
-  { icon: "clock", title: "4+ hours of overlap", text: "Daily overlap with US or UK working hours, with written updates on Slack, Teams or email." },
+  { icon: "clock", title: "Built around your time zone", text: "4 to 5 hours of daily overlap with UK hours. For US partners: calls in your morning and a written update waiting when your day starts." },
   { icon: "tick", title: "Quality checked", text: "Every delivery passes an internal QA checklist before it reaches you." },
 ];
 
@@ -34,7 +38,7 @@ export default function WhiteLabelPage() {
     <>
       <JsonLd data={[serviceSchema({ name: "White-label web development and SEO", description: "White-label Shopify, WordPress, SEO and content services for agencies.", path: "/white-label" }), faqSchema(agencyFaqs)]} />
       <PageHero crumbs={[{ name: "For agencies", path: "/white-label" }]} kicker="White label for agencies" title="Your delivery team in India, under your brand" sub="Take on more clients without hiring. We build, optimize and write for your clients while you keep the relationship and the credit.">
-        <HeroButtons primary={{ href: "/contact?service=White-label%20partnership", label: "Start with a trial task" }} secondary={{ href: "#models", label: "See pricing models" }} />
+        <HeroButtons primary={{ href: "/contact?service=White-label%20partnership", label: "Start with a trial task" }} secondary={{ href: "/contact?service=White-label%20partnership&topic=rate-card", label: "Get our agency rate card" }} />
       </PageHero>
 
       <section className="sec light-sec" data-theme="light">
@@ -53,6 +57,25 @@ export default function WhiteLabelPage() {
           <div className="ag-list" data-anim="stagger" style={{ gridTemplateColumns: "repeat(4,1fr)" }}>
             {promises.map((p) => <div key={p.title}><b>{p.title}</b><p>{p.text}</p></div>)}
           </div>
+        </div>
+      </section>
+
+      <section className="sec light-sec" data-theme="light">
+        <div className="c">
+          <Head kicker="Delivered abroad" title="Already shipping for clients outside India" sub="Live projects for businesses in Canada, the UAE, Saudi Arabia and South Africa, plus agency work. Open any of them." />
+          <ul className="intl" data-anim="stagger">
+            {intl.map((p) => (
+              <li key={p.id}>
+                <a href={p.url} target="_blank" rel="noopener noreferrer">
+                  <b>{p.name}</b>
+                  <span>{p.about}</span>
+                  <em>{domainOf(p.url)}<Icon name="arrow" /></em>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="pnote" style={{ marginTop: 24 }}>Want references? We can put you in touch with past clients after the intro call. <Link href="/work">See all our work</Link>.</p>
         </div>
       </section>
 

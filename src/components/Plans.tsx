@@ -4,16 +4,21 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { plans } from "@/lib/content";
 
-/** Monthly plans with a USD / INR switch. Defaults to INR for visitors from India. */
+/** Monthly plans with a USD / GBP / INR switch. Defaults by visitor country (INR for India, GBP for the UK). */
+type Cur = "usd" | "gbp" | "inr";
+function saveCurrency(c: Cur) {
+  document.cookie = `bv_cur=${c}; path=/; max-age=31536000; samesite=lax; secure`;
+}
+const CURS: { id: Cur; label: string }[] = [{ id: "usd", label: "USD $" }, { id: "gbp", label: "GBP £" }, { id: "inr", label: "INR ₹" }];
 export default function Plans() {
-  const [cur, setCur] = useState<"usd" | "inr">("usd");
+  const [cur, setCur] = useState<Cur>("usd");
   const knob = useRef<HTMLSpanElement>(null);
   const btns = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
-    const m = document.cookie.match(/(?:^|; )bv_cur=(usd|inr)/);
+    const m = document.cookie.match(/(?:^|; )bv_cur=(usd|gbp|inr)/);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read the visitor's currency preference after hydration
-    if (m) setCur(m[1] as "usd" | "inr");
+    if (m) setCur(m[1] as Cur);
   }, []);
 
   useEffect(() => {
@@ -24,9 +29,9 @@ export default function Plans() {
     }
   }, [cur]);
 
-  const choose = (c: "usd" | "inr") => {
+  const choose = (c: Cur) => {
     setCur(c);
-    document.cookie = `bv_cur=${c}; path=/; max-age=31536000; samesite=lax`;
+    saveCurrency(c);
   };
 
   return (
@@ -35,8 +40,9 @@ export default function Plans() {
         <h3>Monthly plans</h3>
         <div className="toggle" role="group" aria-label="Currency">
           <span className="knob" ref={knob} />
-          <button type="button" ref={(el) => { btns.current.usd = el; }} aria-pressed={cur === "usd"} onClick={() => choose("usd")}>USD $</button>
-          <button type="button" ref={(el) => { btns.current.inr = el; }} aria-pressed={cur === "inr"} onClick={() => choose("inr")}>INR ₹</button>
+          {CURS.map((c) => (
+            <button key={c.id} type="button" ref={(el) => { btns.current[c.id] = el; }} aria-pressed={cur === c.id} onClick={() => choose(c.id)}>{c.label}</button>
+          ))}
         </div>
       </div>
       <div className="plans" data-anim="stagger">
@@ -46,7 +52,7 @@ export default function Plans() {
             <h4>{p.name}</h4>
             <p className="for">{p.for}</p>
             <span className="from">Starting at</span>
-            <div className="price"><span>{cur === "usd" ? p.usd : p.inr}</span><small>/month</small></div>
+            <div className="price"><span>{p[cur]}</span><small>/month</small></div>
             <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <Link href={`/contact?plan=${encodeURIComponent(p.name)}`} className={`btn ${p.pick ? "b-volt" : "b-dark"}`}><span className="fill" />{p.cta}</Link>
           </div>

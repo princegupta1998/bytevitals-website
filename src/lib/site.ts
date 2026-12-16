@@ -1,3 +1,5 @@
+import { industries, portfolio, workCountries } from "./portfolio";
+
 /**
  * Central site configuration.
  * Everything here is safe to edit. Values marked "CHANGE BEFORE LAUNCH"
@@ -31,11 +33,11 @@ export const site = {
   replyTime: "4 working hours",
   auditTime: "48 hours",
   markets: ["India", "USA", "UK", "UAE"],
-  /** CHANGE BEFORE LAUNCH: replace with real, verifiable numbers. */
+  /** Homepage stats. The first two come from the real portfolio; keep every number verifiable. */
   stats: [
-    { value: 150, suffix: "+", label: "Websites and stores delivered" },
-    { value: 4, suffix: "", label: "Countries with active clients" },
-    { value: 6, suffix: "", label: "Specialist departments" },
+    { value: portfolio.length, suffix: "+", label: "Live websites and stores" },
+    { value: industries.length, suffix: "", label: "Industries served" },
+    { value: workCountries.length, suffix: "", label: `Countries: ${workCountries.join(", ")}` },
     { value: 48, suffix: " hrs", label: "To deliver your free audit" },
   ],
 } as const;

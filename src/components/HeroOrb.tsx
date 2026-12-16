@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { loadMotion } from "@/lib/motion-lib";
 
 /** Loads the WebGL orb only on larger screens, after the page is interactive. */
 export default function HeroOrb() {
@@ -12,11 +13,11 @@ export default function HeroOrb() {
     let cleanup: (() => void) | undefined;
     let cancelled = false;
     const start = () => {
-      import("./Orb").then(({ startOrb }) => {
+      Promise.all([import("./Orb"), loadMotion()]).then(([{ startOrb }, { ScrollTrigger }]) => {
         const c = ref.current;
         const hero = c?.closest("section");
         if (cancelled || !c || !hero) return;
-        cleanup = startOrb(c, hero as HTMLElement);
+        cleanup = startOrb(c, hero as HTMLElement, ScrollTrigger);
         setOn(true);
       });
     };

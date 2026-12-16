@@ -6,14 +6,16 @@ import Icon from "@/components/Icon";
 import Faq from "@/components/Faq";
 import Plans from "@/components/Plans";
 import JsonLd from "@/components/JsonLd";
-import { CaseMockup } from "@/components/Mockups";
+import SitePreview from "@/components/SitePreview";
 import { ServiceVisual } from "@/components/Visuals";
 import { FinalCta, Head, Kicker } from "@/components/Sections";
 import { site } from "@/lib/site";
 import { homeServices } from "@/lib/services";
-import { cases, departments, homeFaqs, models, platforms, processSteps } from "@/lib/content";
+import { departments, homeFaqs, models, platforms, processSteps } from "@/lib/content";
 import { faqSchema, pageMeta } from "@/lib/seo";
-import { portfolio } from "@/lib/portfolio";
+import { domainOf, industries, industryOf, portfolio } from "@/lib/portfolio";
+
+const homeWork = ["tripod-global", "birla-fertility", "toqri"].map((id) => portfolio.find((p) => p.id === id)!);
 
 export const metadata: Metadata = {
   ...pageMeta({
@@ -54,9 +56,9 @@ export default function Home() {
             </div>
           </div>
           <div className="chips" aria-hidden="true">
-            <div className="chip c1" data-hero-el><small>Organic traffic</small><b>+184%</b><em>example result</em></div>
-            <div className="chip c2" data-hero-el><small>PageSpeed</small><b>96</b><em>was 41</em></div>
-            <div className="chip c3" data-hero-el><span className="dot" /><div><small>AI answers</small><b>Cited in ChatGPT</b></div></div>
+            <div className="chip c1" data-hero-el><small>Live projects</small><b>{portfolio.length}+</b><em>sites and stores</em></div>
+            <div className="chip c2" data-hero-el><small>Built on</small><b>Shopify &amp; WordPress</b><em>built and maintained</em></div>
+            <div className="chip c3" data-hero-el><span className="dot" /><div><small>AI visibility</small><b>Tracked every month</b></div></div>
           </div>
         </div>
         <div className="proof">
@@ -152,24 +154,24 @@ export default function Home() {
         </div>
       </section>
 
-      {/* WORK */}
+      {/* WORK: real, live client projects */}
       <section className="work sec" id="work">
         <div className="c">
-          <Head kicker="Selected work" title="Results our clients can measure" sub="Each case study shows the problem, what we did and the numbers after." />
+          <Head kicker="Selected work" title="Live sites we've designed, built and run" sub="Real client projects across retail design, healthcare and e-commerce. Open any of them and look around." />
           <div className="stack" data-anim="stack">
-            {cases.map((c) => (
-              <Link key={c.slug} href={`/work/${c.slug}`} className="case" data-cursor="View">
+            {homeWork.map((p) => (
+              <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer" className="case" data-cursor="Visit">
                 <div className="ci">
-                  <div className="ctags">{c.services.slice(0, 2).map((t) => <span key={t}>{t}</span>)}<span>{c.country}</span></div>
-                  <div><h3>{c.title}</h3><p>{c.summary}</p></div>
-                  <div className="cres">{c.results.map((r) => <div key={r.label}><b>{r.value}</b><span>{r.label}</span></div>)}</div>
+                  <div className="ctags"><span>{p.platform}</span><span>{industryOf(p.industry).name}</span></div>
+                  <div><h3>{p.name}</h3><p>{p.about}.</p></div>
+                  <div className="cres cres-text"><div><b>{p.scope}</b><span>What we did</span></div><div><b>{domainOf(p.url)}</b><span>Live site, opens in a new tab</span></div></div>
                 </div>
-                <CaseMockup kind={c.mock} />
-              </Link>
+                <SitePreview p={p} />
+              </a>
             ))}
           </div>
           <div className="work-foot">
-            <span>{cases.some((c) => c.sample) ? "Sample projects shown for layout. Replace with real case studies before launch." : ""}</span>
+            <span>{portfolio.length} live projects across {industries.length} industries.</span>
             <Link href="/work" className="btn b-light"><span className="fill" />View all {portfolio.length} projects<Icon name="arrow" /></Link>
           </div>
         </div>
@@ -224,7 +226,7 @@ export default function Home() {
           <div className="ag-list" data-anim="stagger">
             <div><b>NDA before we start</b><p>We never contact your clients.</p></div>
             <div><b>Your branding</b><p>Reports, files and handovers carry your logo.</p></div>
-            <div><b>US and UK time overlap</b><p>4+ hours daily, updates on Slack or email.</p></div>
+            <div><b>Works with your time zone</b><p>UK mornings overlap daily. US partners get calls in your morning and an update before your day starts.</p></div>
             <div><b>Paid trial task</b><p>Judge our quality before you commit.</p></div>
           </div>
         </div>

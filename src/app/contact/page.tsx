@@ -26,7 +26,7 @@ export default function ContactPage() {
             {book !== "/contact" && <a className="channel" href={book} target="_blank" rel="noopener noreferrer"><span className="ic"><Icon name="calendar" /></span><span><b>Book a call</b><span>Pick a 20-minute slot</span></span></a>}
             <Link className="channel" href="/free-audit"><span className="ic"><Icon name="search" /></span><span><b>Free audit</b><span>Get a video audit of your site in 48 hours</span></span></Link>
             <Link className="channel" href="/white-label"><span className="ic"><Icon name="globe" /></span><span><b>Agency partnership</b><span>White-label delivery under your brand</span></span></Link>
-            <p className="pnote">Working hours: Monday to Saturday, 10:00 to 19:00 IST, with overlap for US, UK and UAE clients.</p>
+            <p className="pnote">Working hours: Monday to Saturday, 10:00 to 19:00 IST (UK mornings overlap daily). Calls for US clients are scheduled in your morning.</p>
           </div>
           <LeadForm kind="contact" />
         </div>

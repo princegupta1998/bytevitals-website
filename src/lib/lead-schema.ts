@@ -1,19 +1,8 @@
 import { z } from "zod";
+import { LEAD_SERVICES, LEAD_TYPES } from "./lead-options";
 
-export const LEAD_TYPES = ["Business or store owner", "Agency looking for a partner", "Startup founder", "Other"] as const;
-export const LEAD_SERVICES = [
-  "Not sure yet",
-  "Shopify development",
-  "WooCommerce development",
-  "Store management",
-  "Web development",
-  "SEO & AI search",
-  "Content writing",
-  "Design & branding",
-  "AI & automation",
-  "Website maintenance",
-  "White-label partnership",
-] as const;
+export { LEAD_SERVICES, LEAD_TYPES };
+
 
 const urlLike = z
   .string()

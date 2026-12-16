@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LEAD_SERVICES, LEAD_TYPES } from "@/lib/lead-schema";
+import { LEAD_SERVICES, LEAD_TYPES } from "@/lib/lead-options";
 import Icon from "./Icon";
 
 type Kind = "audit" | "contact";
@@ -21,7 +21,11 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
     // eslint-disable-next-line react-hooks/set-state-in-effect -- prefill from the URL after hydration
     setPreset({
       service: service && (LEAD_SERVICES as readonly string[]).includes(service) ? service : "",
-      message: plan ? `I'm interested in the ${plan.slice(0, 40)} plan.` : "",
+      message: plan
+        ? `I'm interested in the ${plan.slice(0, 40)} plan.`
+        : q.get("topic") === "rate-card"
+          ? "Please send your agency rate card. We're an agency in (country) and need help with (Shopify / WordPress / SEO / content)."
+          : "",
     });
   }, []);
 

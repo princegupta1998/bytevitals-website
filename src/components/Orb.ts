@@ -2,7 +2,7 @@
  * WebGL "heartbeat" orb made of square pixel particles.
  * Pure WebGL, no library. Returns a cleanup function.
  */
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { ScrollTrigger as ST } from "gsap/ScrollTrigger";
 
 const VS = `
 attribute vec3 p; attribute float r;
@@ -41,7 +41,7 @@ void main(){vec2 c=abs(gl_PointCoord-.5);float d=max(c.x,c.y);if(d>.42)discard;f
  vec3 col=mix(volt,lil,smoothstep(-.3,.4,vN));col=mix(col,pul,smoothstep(.35,.7,vN));
  gl_FragColor=vec4(col,a*vA);}`;
 
-export function startOrb(canvas: HTMLCanvasElement, hero: HTMLElement): () => void {
+export function startOrb(canvas: HTMLCanvasElement, hero: HTMLElement, ScrollTrigger: typeof ST): () => void {
   const gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: false });
   if (!gl) return () => {};
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

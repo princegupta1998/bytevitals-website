@@ -61,8 +61,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Footer />
         <Motion />
         {/* Vercel Analytics only works on Vercel hosting; skipped elsewhere. */}
-        {process.env.VERCEL && <Analytics />}
-        {process.env.VERCEL && <SpeedInsights />}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

@@ -107,12 +107,13 @@ export const caseBySlug = (slug: string) => cases.find((c) => c.slug === slug);
 /* ------------------------------------------------------------------ */
 /* Pricing                                                             */
 /* ------------------------------------------------------------------ */
-export type Plan = { name: string; for: string; usd: string; inr: string; features: string[]; pick?: boolean; cta: string };
+export type Plan = { name: string; for: string; usd: string; gbp: string; inr: string; features: string[]; pick?: boolean; cta: string };
 export const plans: Plan[] = [
   {
     name: "Care",
     for: "Keep any website fast and safe.",
     usd: "$99",
+    gbp: "£79",
     inr: "₹3,999",
     features: ["Updates, backups and security", "Uptime and speed monitoring", "2 hours of small edits", "Monthly health report"],
     cta: "Choose Care",
@@ -121,6 +122,7 @@ export const plans: Plan[] = [
     name: "Store Manager",
     for: "Your Shopify or WooCommerce store, run for you.",
     usd: "$299",
+    gbp: "£239",
     inr: "₹9,999",
     features: ["Everything in Care", "Up to 50 product uploads a month", "Sale banners, coupons and offers", "AI product photo edits", "Named account manager"],
     pick: true,
@@ -130,6 +132,7 @@ export const plans: Plan[] = [
     name: "Growth",
     for: "More traffic and sales, every month.",
     usd: "$599",
+    gbp: "£479",
     inr: "₹19,999",
     features: ["Care or Store Manager included", "SEO and AI search optimization", "4 human-written blogs a month", "Rankings and AI visibility report"],
     cta: "Choose Growth",
@@ -150,7 +153,7 @@ export const homeFaqs: Faq[] = [
   { q: "How long does a website or store take?", a: "Most business websites take 2 to 4 weeks. A Shopify or WooCommerce store usually takes 3 to 6 weeks, depending on products and custom features." },
   { q: "What happens after my site launches?", a: "You get 1 free month of our Care plan. After that, continue on a monthly plan for updates, store management or SEO, or take full control yourself. We train your team either way." },
   { q: "What is AI search optimization?", a: "It helps ChatGPT, Gemini, Perplexity and Google's AI Overviews understand and mention your brand, through answer-first content, structured data and mentions on trusted websites." },
-  { q: "Do you work with agencies as a white-label partner?", a: "Yes. We sign an NDA, deliver under your brand, never contact your clients, and overlap at least 4 hours with US or UK working time." },
+  { q: "Do you work with agencies as a white-label partner?", a: "Yes. We sign an NDA, deliver under your brand, never contact your clients, and work around your time zone with daily written updates." },
   { q: "How do payments work for international clients?", a: "We invoice in USD, GBP or AED and accept bank transfer, Wise and card payments. Indian clients are invoiced in INR with GST." },
   { q: "Can I cancel a monthly plan?", a: "Yes. After a short minimum term (3 months, or 6 for SEO), you can cancel any time with 30 days' notice." },
 ];
@@ -166,7 +169,7 @@ export const pricingFaqs: Faq[] = [
 export const agencyFaqs: Faq[] = [
   { q: "Will you ever contact our clients?", a: "Never. We sign an NDA before any work and communicate only with your team." },
   { q: "Can reports and deliverables carry our branding?", a: "Yes. SEO reports, documents and handover materials are delivered with your logo and in your format." },
-  { q: "How do you handle time zones?", a: "We guarantee at least 4 hours of overlap with US or UK working hours, with daily updates on Slack, Teams or email." },
+  { q: "How do you handle time zones?", a: "Our working day (10:00 to 19:00 IST) overlaps 4 to 5 hours with UK working hours. For US partners, we schedule calls in your morning (our evening) and send a written update before your day starts, so work moves forward while you sleep. Updates come on Slack, Teams or email." },
   { q: "How do we start?", a: "Start with a small paid trial task. If you're happy with quality and communication, we agree a monthly hour bank or per-project pricing." },
   { q: "What's your pricing model for agencies?", a: "Per-project pricing for builds, or monthly hour banks for ongoing work. Dedicated resources are billed monthly for 80 or 160 hours." },
 ];
@@ -210,17 +213,17 @@ export const locations: Location[] = [
     name: "USA",
     metaTitle: "Shopify Development & SEO Agency for US Brands",
     metaDescription:
-      "Offshore Shopify development, SEO, AI search optimization and white-label services for US brands and agencies, with daily overlap with US working hours.",
+      "Offshore Shopify development, SEO, AI search optimization and white-label services for US brands and agencies, with calls in your morning and work that moves forward overnight.",
     h1: "Shopify, SEO and white-label delivery for US brands and agencies",
     intro:
       "US brands and agencies work with us for Shopify builds, store management, SEO and content at a fraction of local agency cost, without the usual offshore headaches.",
     points: [
-      { title: "Overlap with US hours", text: "At least 4 hours of overlap with US Eastern time, with daily written updates." },
+      { title: "Work moves while you sleep", text: "Brief us at the end of your day and wake up to progress. Calls are scheduled in your morning, our evening." },
       { title: "White-label ready", text: "We deliver under your agency's brand, sign an NDA first, and never contact your clients." },
       { title: "Clear USD pricing", text: "Fixed project quotes or monthly retainers in USD, paid by card, Wise or bank transfer." },
     ],
     currency: "usd",
-    hours: "Overlap with US Eastern time, Monday to Friday",
+    hours: "Calls in your morning (ET/PT), Monday to Friday",
     billing: "USD. Card, Wise and bank transfer.",
   },
   {
@@ -228,12 +231,12 @@ export const locations: Location[] = [
     name: "UK",
     metaTitle: "Web Development & SEO Partner for UK Businesses",
     metaDescription:
-      "Shopify, WordPress and WooCommerce development, SEO and content for UK businesses and agencies. Same-day replies with strong UK working-hour overlap.",
+      "Shopify, WordPress and WooCommerce development, SEO and content for UK businesses and agencies. Same-day replies with daily UK working-hour overlap.",
     h1: "A reliable web and SEO partner for UK businesses and agencies",
     intro:
       "UK businesses and agencies use ByteVitals as an extension of their team: building stores and websites, running SEO and producing content, with most of the UK working day covered.",
     points: [
-      { title: "Strong UK overlap", text: "India is 4.5 to 5.5 hours ahead, so most of your working day overlaps with ours." },
+      { title: "Daily UK overlap", text: "India is 4.5 to 5.5 hours ahead, so your mornings overlap with our working day, with same-day replies." },
       { title: "UK English content", text: "Writers who use UK spelling and understand UK search intent." },
       { title: "Billing in GBP", text: "Invoices in GBP, paid by card, Wise or bank transfer." },
     ],
