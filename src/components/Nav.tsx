@@ -41,16 +41,32 @@ export default function Nav() {
     else { l?.start(); document.body.style.overflow = ""; }
   }, [mobile]);
 
-  // Hide on scroll down, and switch to the solid style over light sections.
+  // Hide on scroll down, show on a deliberate scroll up, and switch to the solid style over light sections.
+  // Decisions use the distance travelled in one direction, not per-frame speed, so the slow
+  // ease-out at the end of each smooth-scroll flick never makes the header pop back in.
   useEffect(() => {
+    const HIDE_AFTER = 300; // header always visible near the top of the page
+    const DOWN_TO_HIDE = 12; // px scrolled down before hiding
+    const UP_TO_SHOW = 48; // px scrolled up before showing again
     let last = window.scrollY;
+    let travel = 0; // distance moved in the current direction (+ down, - up)
+    let isHidden = false;
     let raf = 0;
+    const setHide = (v: boolean) => {
+      if (v !== isHidden) { isHidden = v; setHidden(v); }
+    };
     const check = () => {
       raf = 0;
       const y = window.scrollY;
-      setHidden(y > 300 && y > last + 2 && !mobile && !mega);
-      if (y < last - 2) setHidden(false);
+      const dy = y - last;
       last = y;
+      if (dy !== 0) travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
+
+      if (mobile || mega || y < HIDE_AFTER) setHide(false);
+      else if (travel > DOWN_TO_HIDE) setHide(true);
+      else if (travel < -UP_TO_SHOW) setHide(false);
+      // Otherwise (tiny movements, ease-out, layout shifts) keep the current state.
+
       const header = headerRef.current;
       const el = document
         .elementsFromPoint(window.innerWidth / 2, 46)
