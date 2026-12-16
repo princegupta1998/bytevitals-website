@@ -1,8 +1,18 @@
 import type { Metadata } from "next";
 import { site } from "./site";
 import type { Faq } from "./services";
+import type { BlogAuthor, BlogPost } from "./blog";
 
 export const ogImage = { url: "/og.jpg", width: 1200, height: 630, alt: "ByteVitals: Shopify, SEO and AI search agency" };
+
+/** Branded 1200x630 share image generated per page (see app/og/route.tsx). */
+export function ogImageUrl({ title, kicker }: { title: string; kicker?: string }) {
+  const q = new URLSearchParams({ title: title.slice(0, 110) });
+  if (kicker) q.set("kicker", kicker.slice(0, 40));
+  return `/og?${q.toString()}`;
+}
+
+type Img = { url: string; width?: number; height?: number; alt?: string };
 
 export function pageMeta({
   title,
@@ -10,41 +20,71 @@ export function pageMeta({
   path,
   noindex = false,
   type = "website",
+  image,
+  kicker,
 }: {
   title: string;
   description: string;
   path: string;
   noindex?: boolean;
   type?: "website" | "article";
+  /** Share image. Defaults to a generated card with the page title. */
+  image?: Img;
+  /** Small label on the generated share card (e.g. "Service", "Guide"). */
+  kicker?: string;
 }): Metadata {
   const url = `${site.url}${path}`;
+  const img: Img = image || { url: ogImageUrl({ title, kicker }), width: 1200, height: 630, alt: title };
   return {
-    title,
+    // Long titles skip the " | ByteVitals" suffix so Google doesn't cut them off.
+    title: title.length > 50 ? { absolute: title } : title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, siteName: site.name, type, locale: "en_US", images: [ogImage] },
-    twitter: { card: "summary_large_image", title, description, images: [ogImage.url] },
+    openGraph: { title, description, url, siteName: site.name, type, locale: "en_US", images: [img] },
+    twitter: { card: "summary_large_image", title, description, images: [img.url] },
     robots: noindex ? { index: false, follow: true } : undefined,
   };
 }
 
+const ORG_ID = `${site.url}/#organization`;
+
 export const orgSchema = () => ({
   "@context": "https://schema.org",
-  "@type": "Organization",
-  "@id": `${site.url}/#organization`,
+  "@type": ["Organization", "ProfessionalService"],
+  "@id": ORG_ID,
   name: site.name,
   legalName: site.legalName,
   url: site.url,
-  logo: `${site.url}/icon-512.png`,
+  logo: { "@type": "ImageObject", url: `${site.url}/icon-512.png`, width: 512, height: 512 },
+  image: `${site.url}/og.jpg`,
   email: site.email,
   description: site.description,
+  slogan: "Websites, stores and SEO that keep your business growing.",
   address: {
     "@type": "PostalAddress",
     addressLocality: site.address.locality,
     addressRegion: site.address.region,
     addressCountry: site.address.country,
   },
-  areaServed: ["IN", "US", "GB", "AE"],
+  areaServed: [
+    { "@type": "Country", name: "India" },
+    { "@type": "Country", name: "United States" },
+    { "@type": "Country", name: "United Kingdom" },
+    { "@type": "Country", name: "United Arab Emirates" },
+  ],
+  knowsAbout: [
+    "Shopify development",
+    "WooCommerce development",
+    "WordPress development",
+    "E-commerce store management",
+    "Search engine optimization",
+    "Answer engine optimization",
+    "Generative engine optimization",
+    "Content writing",
+    "UI/UX design",
+    "White-label web development",
+  ],
+  contactPoint: [{ "@type": "ContactPoint", contactType: "sales", email: site.email, availableLanguage: ["English", "Hindi"] }],
   sameAs: Object.values(site.social).filter(Boolean),
 });
 
@@ -54,7 +94,8 @@ export const websiteSchema = () => ({
   "@id": `${site.url}/#website`,
   url: site.url,
   name: site.name,
-  publisher: { "@id": `${site.url}/#organization` },
+  inLanguage: "en",
+  publisher: { "@id": ORG_ID },
 });
 
 export const faqSchema = (faqs: Faq[]) => ({
@@ -69,26 +110,94 @@ export const breadcrumbSchema = (items: { name: string; path: string }[]) => ({
   itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: `${site.url}${it.path}` })),
 });
 
-export const serviceSchema = (s: { name: string; description: string; path: string }) => ({
+export const serviceSchema = (s: {
+  name: string;
+  description: string;
+  path: string;
+  serviceType?: string;
+  price?: { usd?: string; inr?: string };
+  /** Country name(s) this page targets; defaults to all markets. */
+  areaServed?: string[];
+}) => {
+  const offers = [];
+  const num = (v?: string) => (v ? v.replace(/[^0-9.]/g, "") : "");
+  if (num(s.price?.usd)) offers.push({ "@type": "Offer", priceCurrency: "USD", priceSpecification: { "@type": "PriceSpecification", minPrice: num(s.price?.usd), priceCurrency: "USD" } });
+  if (num(s.price?.inr)) offers.push({ "@type": "Offer", priceCurrency: "INR", priceSpecification: { "@type": "PriceSpecification", minPrice: num(s.price?.inr), priceCurrency: "INR" } });
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${site.url}${s.path}#service`,
+    name: s.name,
+    serviceType: s.serviceType || s.name,
+    description: s.description,
+    url: `${site.url}${s.path}`,
+    provider: { "@id": ORG_ID },
+    areaServed: (s.areaServed || ["India", "United States", "United Kingdom", "United Arab Emirates"]).map((name) => ({ "@type": "Country", name })),
+    ...(offers.length ? { offers } : {}),
+  };
+};
+
+const abs = (u: string) => (u.startsWith("http") ? u : `${site.url}${u}`);
+
+export const articleSchema = (p: {
+  title: string;
+  description: string;
+  path: string;
+  date: string;
+  updated?: string;
+  author: BlogAuthor;
+  image?: string;
+  section?: string;
+}) => {
+  const isTeam = p.author.name.startsWith(site.name);
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: p.title.slice(0, 110),
+    description: p.description,
+    url: `${site.url}${p.path}`,
+    mainEntityOfPage: { "@type": "WebPage", "@id": `${site.url}${p.path}` },
+    datePublished: p.date,
+    dateModified: p.updated || p.date,
+    inLanguage: "en",
+    articleSection: p.section,
+    author: isTeam
+      ? { "@type": "Organization", "@id": ORG_ID, name: site.name, url: site.url }
+      : {
+          "@type": "Person",
+          name: p.author.name,
+          ...(p.author.role ? { jobTitle: p.author.role } : {}),
+          ...(p.author.bio ? { description: p.author.bio } : {}),
+          ...(p.author.linkedin ? { sameAs: [p.author.linkedin], url: p.author.linkedin } : {}),
+          worksFor: { "@id": ORG_ID },
+        },
+    publisher: { "@id": ORG_ID },
+    image: { "@type": "ImageObject", url: abs(p.image || "/og.jpg"), width: 1200, height: 630 },
+  };
+};
+
+/** Blog listing: a Blog with its posts, for the blog and category pages. */
+export const blogSchema = (posts: BlogPost[], path = "/blog", name = `${site.name} Blog`) => ({
   "@context": "https://schema.org",
-  "@type": "Service",
-  name: s.name,
-  description: s.description,
-  url: `${site.url}${s.path}`,
-  provider: { "@id": `${site.url}/#organization` },
-  areaServed: ["IN", "US", "GB", "AE"],
+  "@type": "Blog",
+  "@id": `${site.url}${path}#blog`,
+  name,
+  url: `${site.url}${path}`,
+  publisher: { "@id": ORG_ID },
+  inLanguage: "en",
+  blogPost: posts.slice(0, 20).map((p) => ({
+    "@type": "BlogPosting",
+    headline: p.title,
+    url: `${site.url}/blog/${p.slug}`,
+    datePublished: p.date,
+    dateModified: p.updated || p.date,
+  })),
 });
 
-export const articleSchema = (p: { title: string; description: string; path: string; date: string; updated?: string; author: string }) => ({
+/** For collection pages such as services and work. */
+export const itemListSchema = (items: { name: string; path?: string; url?: string }[], name: string) => ({
   "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  headline: p.title,
-  description: p.description,
-  url: `${site.url}${p.path}`,
-  mainEntityOfPage: `${site.url}${p.path}`,
-  datePublished: p.date,
-  dateModified: p.updated || p.date,
-  author: { "@type": "Organization", name: p.author },
-  publisher: { "@id": `${site.url}/#organization` },
-  image: `${site.url}/og.jpg`,
+  "@type": "ItemList",
+  name,
+  itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: it.url || `${site.url}${it.path}` })),
 });

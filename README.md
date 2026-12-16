@@ -100,17 +100,63 @@ Everything is in `src/lib/` so content can be edited without touching design cod
 | `src/lib/content.ts` → `cases` | Replace the 3 **sample** case studies with real projects. Set `sample: false` on real ones so they're indexed and added to the sitemap |
 | `src/lib/content.ts` → `plans` | Final monthly plan prices |
 | `src/lib/services.ts` | Starting prices (`price`) for each service, if different |
-| `src/app/page.tsx` | Hero chips (`+184%`, `96`) and the AI "monthly report" example are illustrations; keep them labelled as examples or replace with real results |
+| `src/app/(site)/page.tsx` | The AI "monthly report" example is an illustration; keep it labelled as an example or replace it with a real result |
 | `src/lib/content.ts` → `departments` | Department lead names, if you want to show them |
-| `src/app/privacy`, `src/app/terms` | Have a lawyer review before launch |
+| `src/app/(site)/privacy`, `src/app/(site)/terms` | Have a lawyer review before launch |
 
 Add real client logos and reviews when you have them (never invented ones).
 
 ### Adding a blog post
-Add an entry to `src/lib/posts.ts` (copy an existing one). It appears on the blog, in the sitemap and in `llms.txt` automatically.
+Use the CMS at **/studio** (see "Blog CMS" below). Posts appear on the blog, category pages, related service pages, the sitemap, RSS and `llms.txt` automatically.
 
 ### Adding a service, location or case study
 Add an entry to `services.ts` or `content.ts`. Pages, navigation, sitemap and structured data update automatically.
+
+---
+
+## Blog CMS (Sanity)
+
+Writers manage posts at **https://www.bytevitals.com/studio**: a visual editor with title, cover image, key takeaways, rich text, tables, callouts, FAQs, author, category and an SEO tab. Posts appear at `/blog`. Until Sanity is connected, the blog shows the 5 built-in guides from `src/lib/posts.ts`.
+
+### One-time setup (about 15 minutes)
+
+1. **Create the project.** Sign up free at [sanity.io](https://www.sanity.io), then go to **sanity.io/manage → Create project** (name it "ByteVitals", dataset `production`, **public** visibility). Copy the **Project ID**.
+2. **Allow the website to use it.** In the project, open **API → CORS origins → Add**:
+   - `https://www.bytevitals.com` and tick **Allow credentials**
+   - `http://localhost:3000` and tick **Allow credentials** (for local work)
+3. **Add settings to Vercel** (Project → Settings → Environment Variables) and to your `.env.local`:
+   ```
+   NEXT_PUBLIC_SANITY_PROJECT_ID=your-project-id
+   NEXT_PUBLIC_SANITY_DATASET=production
+   SANITY_REVALIDATE_SECRET=any-long-random-string
+   ```
+   Then redeploy.
+4. **Instant publishing.** In sanity.io/manage → **API → Webhooks → Create webhook**:
+   - URL: `https://www.bytevitals.com/api/revalidate`
+   - Dataset: `production` · Trigger on: Create, Update, Delete
+   - Filter: `_type in ["post", "author", "category"]`
+   - Projection: `{_type, "slug": slug.current}`
+   - HTTP method: POST · Secret: the same value as `SANITY_REVALIDATE_SECRET`
+
+   Without the webhook, changes still go live within an hour.
+5. **Import the 5 existing guides** (from your project folder, with `.env.local` filled in):
+   ```bash
+   npm run cms:login      # opens the browser to sign in to Sanity
+   npm run cms:migrate    # copies the guides, categories and a team author into Sanity
+   ```
+   Safe to run again: it never overwrites posts you've edited.
+6. **Invite the team.** sanity.io/manage → **Members → Invite** (writers as Editor). They sign in at `/studio`.
+
+### Writing guidelines for the team
+- **Title:** 40 to 65 characters, main keyword near the start. Use the SEO tab for a shorter Google title if needed.
+- **Excerpt:** 140 to 160 characters; it becomes the Google description.
+- **Key takeaways:** 3 to 5 bullets. AI tools often quote these.
+- **Headings:** Heading 2 for main sections (they build the table of contents), Heading 3 inside them. Never skip levels.
+- **Images:** always fill in alt text. Landscape covers at least 1600 x 900.
+- **Links:** link to 1 to 3 relevant service pages (for example `/services/shopify-development`) and other guides.
+- **FAQs:** 3 to 5 real customer questions with direct answers.
+- **Related services:** pick 1 to 3 so the post appears on those service pages.
+- **Updates:** when you substantially improve a post, set "Last meaningful update".
 
 ---
 
@@ -118,13 +164,21 @@ Add an entry to `services.ts` or `content.ts`. Pages, navigation, sitemap and st
 
 ```
 src/
-  app/                 pages (one folder per URL), API route, sitemap, robots, manifest, llms.txt
-    api/lead/route.ts  lead form endpoint
+  app/
+    (site)/            every public page (one folder per URL) with the site layout (nav, footer, motion)
+    studio/            the blog CMS (Sanity Studio), with its own security policy
+    api/lead/          lead form endpoint
+    api/revalidate/    Sanity publish webhook
+    og/                generated share images (/og?title=...)
+    sitemap.ts, robots.ts, llms.txt, llms-full.txt, manifest.ts
     base.css           approved homepage design system
     pages.css          inner page styles
-  components/          Nav, Footer, Logo, Motion (animations), Intro, Orb (WebGL), LeadForm, Plans, Faq...
-  lib/                 site config and all page content (services, cases, posts, pricing, locations, SEO helpers)
+  components/          Nav, Footer, Logo, Motion, Intro, Orb, LeadForm, Plans, Faq, blog/ (cards, post body, images)
+  lib/                 site config and page content (services, cases, pricing, locations), blog.ts (data layer), seo.ts
+  sanity/              CMS settings, client and content schemas (post, author, category, SEO)
   proxy.ts             sets the currency cookie from the visitor's country
+sanity.config.ts       Studio configuration
+scripts/migrate-posts.ts  one-time import of the built-in guides
 public/                share image and app icons
 next.config.ts         security headers and redirects
 ```

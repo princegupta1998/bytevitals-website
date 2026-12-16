@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LEAD_SERVICES, LEAD_TYPES } from "@/lib/lead-options";
 import Icon from "./Icon";
+import { site, whatsappLink } from "@/lib/site";
 
 type Kind = "audit" | "contact";
 type Errors = Partial<Record<string, string>>;
@@ -13,6 +14,11 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
   const [errors, setErrors] = useState<Errors>({});
   const [serverMsg, setServerMsg] = useState("");
   const [preset, setPreset] = useState({ service: "", message: "" });
+  const [sent, setSent] = useState({ email: "", website: "" });
+  const doneRef = useRef<HTMLHeadingElement>(null);
+
+  // Move focus to the confirmation so screen readers announce it.
+  useEffect(() => { if (status === "done") doneRef.current?.focus(); }, [status]);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -49,7 +55,7 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
         body: JSON.stringify({ ...data, kind, page: window.location.pathname }),
       });
       const json = await res.json().catch(() => ({}));
-      if (res.ok) { setStatus("done"); return; }
+      if (res.ok) { setSent({ email: data.email || "", website: data.website || "" }); setStatus("done"); return; }
       if (json.errors) setErrors(json.errors);
       setServerMsg(json.message || "Something went wrong. Please email us instead.");
       setStatus("error");
@@ -60,12 +66,46 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
   }
 
   if (status === "done") {
+    const audit = kind === "audit";
+    const site_ = sent.website.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    const steps = audit
+      ? [
+          { t: "We review your site", d: `Speed, mobile, SEO, AI visibility and conversion gaps${site_ ? ` on ${site_}` : ""}.` },
+          { t: "You get a video and report", d: `A short walkthrough video and a prioritised fix list, by email within ${site.auditTime}.` },
+          { t: "Optional: a quick call", d: "If you'd like help fixing anything, we'll walk you through it. No obligation." },
+        ]
+      : [
+          { t: "We read your message", d: "The right specialist on our team looks at your project." },
+          { t: `Reply within ${site.replyTime}`, d: "With questions, ideas or a first estimate." },
+          { t: "Call and proposal", d: "A short call, then a clear proposal with scope, timeline and price." },
+        ];
+    const wa = whatsappLink(audit ? `Hi ByteVitals, I just requested a free audit${site_ ? ` for ${site_}` : ""}.` : undefined);
     return (
-      <div className="lead-form form-like" role="status">
-        <div className="done" style={{ display: "block" }}>
-          <div className="tick"><Icon name="tick" width={28} height={28} /></div>
-          <h3>{kind === "audit" ? "Audit requested" : "Message sent"}</h3>
-          <p>{kind === "audit" ? "We'll email your audit within 48 hours." : "We'll reply within 4 working hours."}</p>
+      <div className="lead-form lead-done" role="status">
+        <div className="ld-head">
+          <div className="ld-tick" aria-hidden="true"><Icon name="tick" width={26} height={26} /></div>
+          <div>
+            <h2 ref={doneRef} tabIndex={-1}>{audit ? "Audit requested" : "Message sent"}</h2>
+            <p>{sent.email ? <>We&apos;ll reply to <b>{sent.email}</b>.</> : "We'll be in touch soon."}</p>
+          </div>
+        </div>
+
+        <p className="ld-label">What happens next</p>
+        <ol className="ld-steps">
+          {steps.map((x) => <li key={x.t}><b>{x.t}</b><span>{x.d}</span></li>)}
+        </ol>
+
+        <p className="ld-note"><Icon name="mail" width={18} height={18} />Can&apos;t see our email? Check your spam or promotions folder and mark it as &ldquo;Not spam&rdquo;.</p>
+
+        <div className="ld-actions">
+          {site.bookingUrl ? (
+            <a className="btn b-volt" href={site.bookingUrl} target="_blank" rel="noopener noreferrer"><span className="fill" />Book a call now<Icon name="calendar" /></a>
+          ) : wa ? (
+            <a className="btn b-volt" href={wa} target="_blank" rel="noopener noreferrer"><span className="fill" />Chat on WhatsApp<Icon name="wa" /></a>
+          ) : (
+            <Link className="btn b-volt" href="/work"><span className="fill" />See our work<Icon name="arrow" /></Link>
+          )}
+          <button type="button" className="ld-again" onClick={() => setStatus("idle")}>Send another request</button>
         </div>
       </div>
     );
@@ -75,7 +115,7 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
 
   return (
     <form className="lead-form" onSubmit={onSubmit} noValidate>
-      <h3>{title || (kind === "audit" ? "Request your free audit" : "Tell us about your project")}</h3>
+      <h2 className="lf-title">{title || (kind === "audit" ? "Request your free audit" : "Tell us about your project")}</h2>
 
       {kind === "contact" && (
         <div className="row2">
@@ -90,7 +130,7 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
         </div>
       )}
 
-      <label>Website or store URL{kind === "contact" && <span style={{ fontWeight: 400, color: "var(--ink-soft)" }}> (optional)</span>}
+      <label><span>Website or store URL{kind === "contact" && <span className="opt"> (optional)</span>}</span>
         <input name="website" type="text" inputMode="url" placeholder="yourstore.com" autoComplete="url" maxLength={200} className={errors.website ? "err" : ""} aria-invalid={!!errors.website} aria-describedby={errors.website ? "website-err" : undefined} />
         {err("website")}
       </label>
@@ -115,7 +155,7 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
 
       {kind === "contact" && (
         <>
-          <label>Budget <span style={{ fontWeight: 400, color: "var(--ink-soft)" }}>(optional)</span>
+          <label><span>Budget <span className="opt">(optional)</span></span>
             <select name="budget" defaultValue="">
               <option value="">Prefer not to say</option>
               <option>Under $1,000 / ₹80,000</option>

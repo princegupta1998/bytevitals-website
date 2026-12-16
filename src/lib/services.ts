@@ -29,7 +29,7 @@ export const services: Service[] = [
     visual: "store",
     metaTitle: "Shopify Development Agency | Custom Shopify Stores",
     metaDescription:
-      "Custom Shopify store design and development for D2C brands in India, the USA, UK and UAE. Fast themes, conversion-focused product pages, migrations and ongoing store management.",
+      "Custom Shopify store design and development for D2C brands in India, the USA, UK and UAE: fast themes, high-converting product pages and migrations.",
     h1: "Shopify stores that load fast and sell more",
     intro:
       "We design and build Shopify stores around one goal: turning visitors into customers. Every store launches with fast load times, clear product pages, a smooth checkout and the SEO basics already done.",
@@ -73,7 +73,7 @@ export const services: Service[] = [
     group: "E-commerce",
     icon: "cart",
     visual: "store",
-    metaTitle: "WooCommerce Development Company | Custom WordPress Stores",
+    metaTitle: "WooCommerce Development Services & Custom Stores",
     metaDescription:
       "WooCommerce store development, custom plugins, product configurators and speed optimization. Flexible WordPress e-commerce built and maintained by one team.",
     h1: "WooCommerce stores with the flexibility you need",
@@ -120,7 +120,7 @@ export const services: Service[] = [
     visual: "store",
     metaTitle: "Shopify & WooCommerce Store Management Services",
     metaDescription:
-      "Monthly Shopify and WooCommerce store management: product uploads, listings, offers, banners, app updates and fixes, handled by a dedicated team with one account manager.",
+      "Monthly Shopify and WooCommerce store management: product uploads, offers, banners, app updates and fixes, by a dedicated team with one account manager.",
     h1: "Your online store, run for you every month",
     intro:
       "You focus on products and customers. We handle the day-to-day work of running your store: new products, offers, banners, updates and fixes, with one account manager and a monthly report.",
@@ -163,7 +163,7 @@ export const services: Service[] = [
     group: "Web",
     icon: "code",
     visual: "web",
-    metaTitle: "Website Development Company | Business & Custom Websites",
+    metaTitle: "Website Development Company for Business Sites",
     metaDescription:
       "Business website development on WordPress and Next.js. Fast, secure, SEO-ready websites designed to bring enquiries, with care plans after launch.",
     h1: "Websites built to bring you enquiries",
@@ -210,7 +210,7 @@ export const services: Service[] = [
     visual: "seo",
     metaTitle: "SEO & AI Search Optimization (AEO, GEO) Services",
     metaDescription:
-      "SEO, Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO) to rank on Google and get your brand mentioned in ChatGPT, Gemini, Perplexity and AI Overviews.",
+      "SEO, AEO and GEO services to rank on Google and get your brand recommended in ChatGPT, Gemini, Perplexity and Google AI Overviews. Monthly reports.",
     h1: "Rank on Google. Get named by AI.",
     intro:
       "Buyers now search on Google and ask AI tools like ChatGPT, Gemini and Perplexity what to buy and who to hire. We optimize your website for both, then report rankings, traffic and AI mentions every month.",
@@ -388,7 +388,7 @@ export const services: Service[] = [
     group: "Web",
     icon: "shield",
     visual: "web",
-    metaTitle: "Website Maintenance & Care Plans | WordPress & Shopify",
+    metaTitle: "Website Maintenance Services & Care Plans",
     metaDescription:
       "Monthly website maintenance and care plans: updates, backups, security, uptime monitoring, speed checks and small edits for WordPress and Shopify sites.",
     h1: "Website care that keeps your site fast and safe",

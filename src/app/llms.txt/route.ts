@@ -1,17 +1,21 @@
 import { site } from "@/lib/site";
 import { services } from "@/lib/services";
-import { posts } from "@/lib/posts";
+import { getPosts } from "@/lib/blog";
 import { locations } from "@/lib/content";
 import { industryOf, portfolio } from "@/lib/portfolio";
 
-export const dynamic = "force-static";
+// Rebuilt hourly (and on publish) so new blog posts appear for AI tools.
+export const revalidate = 3600;
 
 /** llms.txt: a plain summary of the site for AI tools (see llmstxt.org). */
-export function GET() {
+export async function GET() {
+  const posts = (await getPosts()).filter((p) => !p.noindex);
   const lines = [
     `# ${site.name}`,
     "",
     `> ${site.description}`,
+    "",
+    `Full text of every guide: ${site.url}/llms-full.txt`,
     "",
     `ByteVitals serves clients in ${site.markets.join(", ")} and works as a white-label partner for agencies. Contact: ${site.email}.`,
     "",

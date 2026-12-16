@@ -16,6 +16,9 @@ export type Post = {
   updated?: string;
   readMins: number;
   author: string;
+  /** Optional shorter title/description for Google (defaults to title/description). */
+  seoTitle?: string;
+  seoDescription?: string;
   related: string[]; // service slugs
   body: Block[];
   faqs?: { q: string; a: string }[];
@@ -24,6 +27,7 @@ export type Post = {
 export const posts: Post[] = [
   {
     slug: "shopify-vs-woocommerce",
+    seoDescription: "Shopify vs WooCommerce compared on cost, ease of use, flexibility, SEO and speed, so you can choose the right platform for your online store.",
     title: "Shopify vs WooCommerce: which is right for your store?",
     description:
       "A plain-English comparison of Shopify and WooCommerce covering cost, ease of use, flexibility, SEO and speed, to help you choose the right platform for your online store.",
@@ -79,6 +83,8 @@ export const posts: Post[] = [
   },
   {
     slug: "what-is-generative-engine-optimization",
+    seoTitle: "What Is GEO? Generative Engine Optimization Explained",
+    seoDescription: "GEO (Generative Engine Optimization) explained in plain English: how ChatGPT, Gemini and Perplexity choose brands to recommend, and how to get cited.",
     title: "What is GEO? A plain-English guide to Generative Engine Optimization",
     description:
       "Generative Engine Optimization (GEO) helps your brand appear in answers from ChatGPT, Gemini, Perplexity and Google AI Overviews. Here's how it works and how it differs from SEO and AEO.",
@@ -172,6 +178,7 @@ export const posts: Post[] = [
   },
   {
     slug: "website-maintenance-checklist",
+    seoTitle: "Website Maintenance Checklist: Monthly Tasks",
     title: "Website maintenance checklist: what to check every month",
     description:
       "A simple monthly website maintenance checklist covering updates, backups, security, speed, forms and SEO, so your website stays fast, safe and bringing in leads.",
@@ -212,6 +219,7 @@ export const posts: Post[] = [
   },
   {
     slug: "white-label-web-development-for-agencies",
+    seoTitle: "White-Label Web Development: How Agencies Scale",
     title: "White-label web development: how agencies scale without hiring",
     description:
       "How marketing and design agencies use white-label web development, SEO and content partners to take on more clients, protect margins and deliver on time.",

@@ -213,7 +213,7 @@ export const locations: Location[] = [
     name: "USA",
     metaTitle: "Shopify Development & SEO Agency for US Brands",
     metaDescription:
-      "Offshore Shopify development, SEO, AI search optimization and white-label services for US brands and agencies, with calls in your morning and work that moves forward overnight.",
+      "Offshore Shopify development, SEO, AI search and white-label services for US brands and agencies. Calls in your morning, progress overnight.",
     h1: "Shopify, SEO and white-label delivery for US brands and agencies",
     intro:
       "US brands and agencies work with us for Shopify builds, store management, SEO and content at a fraction of local agency cost, without the usual offshore headaches.",

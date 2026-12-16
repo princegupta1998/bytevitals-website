@@ -74,7 +74,9 @@ export async function POST(req: Request) {
 
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.LEAD_TO_EMAIL || site.email;
-  const from = process.env.LEAD_FROM_EMAIL || "ByteVitals Website <onboarding@resend.dev>";
+  // A display name ("ByteVitals Website <leads@...>") helps inbox placement.
+  const rawFrom = (process.env.LEAD_FROM_EMAIL || "onboarding@resend.dev").trim();
+  const from = rawFrom.includes("<") ? rawFrom : `ByteVitals Website <${rawFrom}>`;
   if (!apiKey) {
     console.error("[lead] RESEND_API_KEY is not set. Lead was not delivered.");
     return Response.json({ message: `Our form is being set up. Please email ${site.email} instead.` }, { status: 503 });
@@ -99,6 +101,16 @@ export async function POST(req: Request) {
     ${lead.message ? `<p style="margin-top:16px;white-space:pre-wrap">${esc(lead.message)}</p>` : ""}
   </div>`;
 
+  // Plain-text copy: emails with only HTML are more likely to be filtered as spam.
+  const text = [
+    `New ${lead.kind === "audit" ? "audit request" : "enquiry"} from the website`,
+    "",
+    ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
+    ...(lead.message ? ["", "Message:", lead.message] : []),
+    "",
+    "Reply to this email to respond directly to the sender.",
+  ].join("\n");
+
   try {
     const resend = new Resend(apiKey);
     const { error } = await resend.emails.send({
@@ -107,6 +119,7 @@ export async function POST(req: Request) {
       replyTo: lead.email,
       subject: `${lead.kind === "audit" ? "Audit request" : "New enquiry"}: ${lead.website || lead.name || lead.email}`.slice(0, 150),
       html,
+      text,
     });
     if (error) {
       console.error("[lead] email provider error:", error.name);

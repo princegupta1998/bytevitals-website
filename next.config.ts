@@ -8,7 +8,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
+  "img-src 'self' blob: data: https://cdn.sanity.io",
   "font-src 'self'",
   "connect-src 'self' https://vitals.vercel-insights.com",
   "object-src 'none'",
@@ -19,6 +19,30 @@ const csp = [
   "manifest-src 'self'",
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
+
+// The CMS at /studio talks to Sanity's API and needs a looser policy. It is behind a Sanity login.
+const studioCsp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.sanity-cdn.com https://*.sanity.io",
+  "style-src 'self' 'unsafe-inline' https://*.sanity.io https://*.sanity-cdn.com",
+  "img-src 'self' blob: data: https:",
+  "font-src 'self' data: https://*.sanity.io https://*.sanity-cdn.com",
+  "connect-src 'self' https://*.sanity.io wss://*.sanity.io https://*.sanity-cdn.com https://*.sanity.network wss://*.sanity.network",
+  "frame-src 'self' https://*.sanity.io",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'none'",
+  "worker-src 'self' blob:",
+].join("; ");
+
+const baseHeaders = [
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
+  { key: "X-DNS-Prefetch-Control", value: "on" },
+];
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
@@ -33,10 +57,15 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Fonts used to draw share images at /og.
+  outputFileTracingIncludes: { "/og": ["./src/app/og/*.ttf"] },
+  images: { remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }] },
   reactStrictMode: true,
   async headers() {
     return [
-      { source: "/(.*)", headers: securityHeaders },
+      { source: "/((?!studio).*)", headers: securityHeaders },
+      { source: "/studio/:path*", headers: [...baseHeaders, { key: "Content-Security-Policy", value: studioCsp }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/studio", headers: [...baseHeaders, { key: "Content-Security-Policy", value: studioCsp }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/fonts/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/(og.jpg|icon-192.png|icon-512.png)", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
     ];
