@@ -201,3 +201,46 @@ export const itemListSchema = (items: { name: string; path?: string; url?: strin
   name,
   itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: it.url || `${site.url}${it.path}` })),
 });
+
+/** Portfolio: each live project as a CreativeWork with its screenshot. */
+export const portfolioSchema = (items: { name: string; url: string; about: string; platform: string; image?: string; industry: string }[]) => ({
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: `${site.name} portfolio`,
+  numberOfItems: items.length,
+  itemListElement: items.map((p, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: {
+      "@type": "CreativeWork",
+      name: `${p.name} website`,
+      url: p.url,
+      description: p.about,
+      genre: p.industry,
+      keywords: p.platform,
+      creator: { "@id": ORG_ID },
+      ...(p.image ? { image: abs(p.image) } : {}),
+    },
+  })),
+});
+
+/** Pricing page: monthly plans as an OfferCatalog in INR and USD. */
+export const offerCatalogSchema = (plans: { name: string; for: string; usd: string; inr: string }[]) => {
+  const num = (v: string) => v.replace(/[^0-9.]/g, "");
+  return {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    name: `${site.name} monthly plans`,
+    url: `${site.url}/pricing`,
+    itemListElement: plans.flatMap((p) => [
+      { cur: "INR", v: p.inr },
+      { cur: "USD", v: p.usd },
+    ].map(({ cur, v }) => ({
+      "@type": "Offer",
+      name: `${p.name} plan`,
+      description: p.for,
+      seller: { "@id": ORG_ID },
+      priceSpecification: { "@type": "UnitPriceSpecification", price: num(v), priceCurrency: cur, unitText: "MONTH", referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" } },
+    }))),
+  };
+};

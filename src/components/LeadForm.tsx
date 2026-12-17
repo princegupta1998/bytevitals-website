@@ -142,7 +142,8 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
         </label>
       )}
 
-      <div className={compact ? "" : "row2"} style={compact ? { display: "grid", gap: 14 } : undefined}>
+      {/* Two columns only when there are two fields (the audit form has just one). */}
+      <div className={!compact && kind === "contact" ? "row2" : ""} style={compact || kind !== "contact" ? { display: "grid", gap: 14 } : undefined}>
         <label>I&apos;m a
           <select name="type" defaultValue={LEAD_TYPES[0]}>{LEAD_TYPES.map((t) => <option key={t}>{t}</option>)}</select>
         </label>
@@ -158,10 +159,10 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
           <label><span>Budget <span className="opt">(optional)</span></span>
             <select name="budget" defaultValue="">
               <option value="">Prefer not to say</option>
-              <option>Under $1,000 / ₹80,000</option>
-              <option>$1,000 to $5,000</option>
-              <option>$5,000 to $15,000</option>
-              <option>$15,000+</option>
+              <option>Under ₹25,000 / $300</option>
+              <option>₹25,000 to ₹75,000 / $300 to $1,000</option>
+              <option>₹75,000 to ₹2,00,000 / $1,000 to $2,500</option>
+              <option>Above ₹2,00,000 / $2,500+</option>
               <option>Monthly plan</option>
             </select>
           </label>

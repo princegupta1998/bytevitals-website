@@ -27,6 +27,9 @@ export type BlogPost = {
   author: BlogAuthor;
   related: string[];
   cover?: SanityImage | null;
+  /** Static cover image (built-in posts). */
+  coverUrl?: string;
+  coverAlt?: string;
   summary?: string[];
   faqs?: { q: string; a: string }[];
   seoTitle?: string;
@@ -66,6 +69,8 @@ function fromLocal(p: (typeof localPosts)[number]): BlogPostFull {
     faqs: p.faqs,
     seoTitle: p.seoTitle,
     seoDescription: p.seoDescription,
+    coverUrl: p.cover,
+    coverAlt: p.coverAlt,
     headings,
     body: { kind: "local", blocks },
   };

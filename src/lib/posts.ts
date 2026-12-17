@@ -19,6 +19,9 @@ export type Post = {
   /** Optional shorter title/description for Google (defaults to title/description). */
   seoTitle?: string;
   seoDescription?: string;
+  /** Cover image in /public (1600x900), also used as the social share image. */
+  cover?: string;
+  coverAlt?: string;
   related: string[]; // service slugs
   body: Block[];
   faqs?: { q: string; a: string }[];
@@ -27,6 +30,8 @@ export type Post = {
 export const posts: Post[] = [
   {
     slug: "shopify-vs-woocommerce",
+    cover: "/blog/shopify-vs-woocommerce.webp",
+    coverAlt: "Shopify and WooCommerce logos side by side",
     seoDescription: "Shopify vs WooCommerce compared on cost, ease of use, flexibility, SEO and speed, so you can choose the right platform for your online store.",
     title: "Shopify vs WooCommerce: which is right for your store?",
     description:
@@ -83,6 +88,8 @@ export const posts: Post[] = [
   },
   {
     slug: "what-is-generative-engine-optimization",
+    cover: "/blog/what-is-generative-engine-optimization.webp",
+    coverAlt: "An AI assistant answer that recommends a brand",
     seoTitle: "What Is GEO? Generative Engine Optimization Explained",
     seoDescription: "GEO (Generative Engine Optimization) explained in plain English: how ChatGPT, Gemini and Perplexity choose brands to recommend, and how to get cited.",
     title: "What is GEO? A plain-English guide to Generative Engine Optimization",
@@ -134,6 +141,8 @@ export const posts: Post[] = [
   },
   {
     slug: "shopify-store-cost-india",
+    cover: "/blog/shopify-store-cost-india.webp",
+    coverAlt: "Shopify store budget breakdown, with store builds from ₹15,000",
     title: "How much does a Shopify store cost in India?",
     description:
       "A practical breakdown of what it costs to build and run a Shopify store in India: platform fees, apps, design, development, content and monthly management.",
@@ -156,7 +165,7 @@ export const posts: Post[] = [
         ["Growth", "Custom design, custom sections, migration, SEO setup", "4 to 6 weeks"],
         ["Advanced", "Custom theme, integrations, large catalogue, custom features", "6 to 10 weeks"],
       ] },
-      { t: "p", text: "At ByteVitals, custom Shopify projects start from around ₹60,000, with a fixed quote after a short discovery call." },
+      { t: "p", text: "At ByteVitals, Shopify store projects start from ₹15,000 (about $399 for international clients), with a fixed quote after a short discovery call." },
       { t: "h2", text: "5. Content and product photos" },
       { t: "p", text: "Good product photos and descriptions sell. Budget for product photography or AI-enhanced editing of your own photos, plus product descriptions and key pages like About, FAQs and policies." },
       { t: "h2", text: "6. Monthly running and growth" },
@@ -178,6 +187,8 @@ export const posts: Post[] = [
   },
   {
     slug: "website-maintenance-checklist",
+    cover: "/blog/website-maintenance-checklist.webp",
+    coverAlt: "Monthly website maintenance checklist",
     seoTitle: "Website Maintenance Checklist: Monthly Tasks",
     title: "Website maintenance checklist: what to check every month",
     description:
@@ -219,6 +230,8 @@ export const posts: Post[] = [
   },
   {
     slug: "white-label-web-development-for-agencies",
+    cover: "/blog/white-label-web-development-for-agencies.webp",
+    coverAlt: "White-label client report branded with an agency's logo",
     seoTitle: "White-Label Web Development: How Agencies Scale",
     title: "White-label web development: how agencies scale without hiring",
     description:

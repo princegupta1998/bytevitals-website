@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { byIndustry, domainOf, industries, type PortfolioItem } from "@/lib/portfolio";
 import Icon from "./Icon";
 import SitePreview from "./SitePreview";
+import { ClientLogo } from "./Logos";
+import Image from "next/image";
+import { mediaOf } from "@/lib/work-media";
 
 /**
  * Portfolio grouped by industry: a sticky industry index that follows your scroll,
@@ -84,7 +87,12 @@ export default function WorkExplorer() {
                     onMouseLeave={() => setHover(null)}
                     onFocus={() => setHover(null)}
                   >
-                    <span className="wx-name">{p.name}</span>
+                    {mediaOf(p.id) && (
+                      <span className="wx-thumb" aria-hidden="true">
+                        <Image src={mediaOf(p.id)!.shot} width={mediaOf(p.id)!.w} height={mediaOf(p.id)!.h} sizes="120px" alt="" />
+                      </span>
+                    )}
+                    <span className="wx-name"><ClientLogo p={p} size="sm" />{p.name}</span>
                     <span className="wx-about">{p.about}</span>
                     <span className="wx-meta">
                       <span className={`pf-tag pf-${p.platform.toLowerCase()}`}>{p.platform}</span>

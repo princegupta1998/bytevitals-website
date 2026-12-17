@@ -8,8 +8,10 @@ import { cases } from "@/lib/content";
 
 /** Case-study write-ups appear here once real ones are added (sample entries stay hidden). */
 const realCases = cases.filter((c) => !c.sample);
-import { industries, isStore, portfolio, workCountries } from "@/lib/portfolio";
-import { pageMeta } from "@/lib/seo";
+import { industries, industryOf, isStore, portfolio, workCountries } from "@/lib/portfolio";
+import { pageMeta, portfolioSchema } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
+import { mediaOf } from "@/lib/work-media";
 
 export const metadata: Metadata = pageMeta({
   title: "Portfolio: Websites & Online Stores by Industry",
@@ -20,6 +22,7 @@ export const metadata: Metadata = pageMeta({
 export default function WorkPage() {
   return (
     <>
+      <JsonLd data={portfolioSchema(portfolio.map((p) => ({ name: p.name, url: p.url, about: p.about, platform: p.platform, industry: industryOf(p.industry).name, image: mediaOf(p.id)?.concept ? undefined : mediaOf(p.id)?.shot })))} />
       <PageHero
         crumbs={[{ name: "Work", path: "/work" }]}
         kicker="Work"

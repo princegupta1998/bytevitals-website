@@ -16,7 +16,7 @@ export default function PrivacyPage() {
           <ul>
             <li><b>Information you send us:</b> your name, email, website address, company type, budget and message when you use our forms or email us.</li>
             <li><b>Usage data:</b> anonymous, aggregated information about how the site is used (pages visited, device type, approximate country), collected through privacy-friendly analytics that do not use advertising cookies.</li>
-            <li><b>Preference cookie:</b> a cookie named <code>bv_cur</code> that remembers whether you prefer prices in USD or INR.</li>
+            <li><b>Preference cookie:</b> a cookie named <code>bv_cur</code> that remembers whether you prefer prices in USD, GBP or INR.</li>
           </ul>
           <h2>How we use it</h2>
           <ul>

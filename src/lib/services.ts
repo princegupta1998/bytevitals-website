@@ -57,7 +57,7 @@ export const services: Service[] = [
       { title: "Launch", text: "Speed, SEO and checkout tests, domain connection and a handover session with your team." },
     ],
     bestFor: ["D2C brands launching their first store", "Stores outgrowing a basic theme", "Brands moving from WooCommerce, Wix or Magento"],
-    price: { usd: "$1,500", inr: "₹60,000", note: "Typical range depends on number of pages, custom features and product count." },
+    price: { usd: "$399", inr: "₹15,000", note: "Typical range depends on number of pages, custom features and product count." },
     faqs: [
       { q: "How long does a Shopify store take to build?", a: "A standard store takes 3 to 6 weeks. Larger catalogues, custom features or migrations can take 6 to 10 weeks. You get a clear timeline after the discovery call." },
       { q: "Do you use a premade theme or build custom?", a: "Both. If a premium theme fits your brand, we customize it to save budget. If you need a unique experience, we build a custom Online Store 2.0 theme so your team can still edit every section." },
@@ -103,7 +103,7 @@ export const services: Service[] = [
       { title: "Launch", text: "Speed and security checks, go-live and a training session for your team." },
     ],
     bestFor: ["Stores needing custom product logic", "Brands already on WordPress", "B2B and wholesale stores"],
-    price: { usd: "$1,800", inr: "₹70,000", note: "Custom plugins and configurators are quoted separately after discovery." },
+    price: { usd: "$449", inr: "₹18,000", note: "Custom plugins and configurators are quoted separately after discovery." },
     faqs: [
       { q: "Is WooCommerce better than Shopify?", a: "It depends on your needs. Shopify is simpler to run; WooCommerce gives more control and no platform transaction fees. Read our Shopify vs WooCommerce guide or ask us for a recommendation on your call." },
       { q: "Can you build a product configurator?", a: "Yes. We build configurators for furniture, apparel, print and custom products, with live price updates and options that pass correctly into the cart and order." },
@@ -148,7 +148,7 @@ export const services: Service[] = [
       { title: "Monthly review", text: "A short report and call covering work done, results and next month's plan." },
     ],
     bestFor: ["Store owners without an in-house tech team", "Brands adding products every month", "Stores running regular sales and campaigns"],
-    price: { usd: "$299/mo", inr: "₹9,999/mo", note: "Plans scale with product volume and request hours." },
+    price: { usd: "$129/mo", inr: "₹8,999/mo", note: "Plans scale with product volume and request hours." },
     faqs: [
       { q: "How many products can you upload each month?", a: "The Store Manager plan includes up to 50 product uploads a month. Larger volumes are available on custom plans." },
       { q: "How fast are requests handled?", a: "Small changes are usually done within one working day. Urgent issues like checkout problems are handled the same day." },
@@ -193,7 +193,7 @@ export const services: Service[] = [
       { title: "Launch", text: "Final checks, go-live, tracking set up and a handover for your team." },
     ],
     bestFor: ["Service businesses and startups", "Companies replacing an outdated site", "Teams that need a site they can edit themselves"],
-    price: { usd: "$900", inr: "₹35,000", note: "Depends on number of pages, features and platform." },
+    price: { usd: "$299", inr: "₹10,000", note: "Depends on number of pages, features and platform." },
     faqs: [
       { q: "Should I choose WordPress or Next.js?", a: "WordPress suits most business sites and is easy to edit. Next.js suits sites that need top performance, complex features or app-like interactions. We recommend the right option after understanding your needs." },
       { q: "How long does a website take?", a: "Most business websites take 2 to 4 weeks from approved content." },
@@ -238,7 +238,7 @@ export const services: Service[] = [
       { title: "Report", text: "Monthly report and review call, with the next month's priorities." },
     ],
     bestFor: ["Stores and businesses wanting steady free traffic", "Brands losing visibility to AI answers", "Companies entering new markets"],
-    price: { usd: "$599/mo", inr: "₹19,999/mo", note: "6-month minimum, because SEO results build over time." },
+    price: { usd: "$299/mo", inr: "₹14,999/mo", note: "6-month minimum, because SEO results build over time." },
     faqs: [
       { q: "What is GEO and how is it different from SEO?", a: "SEO helps you rank in Google's list of results. GEO (Generative Engine Optimization) helps AI tools like ChatGPT and Perplexity understand, trust and mention your brand in their answers. They overlap, and we work on both together." },
       { q: "How long does SEO take to show results?", a: "Technical fixes can help within weeks. Meaningful ranking and traffic growth usually takes 3 to 6 months, depending on competition and your site's starting point." },
@@ -284,7 +284,7 @@ export const services: Service[] = [
       { title: "Publish", text: "Formatted and uploaded, or delivered as a document for your review." },
     ],
     bestFor: ["Blogs and publishers", "Stores with large catalogues", "Agencies needing white-label content"],
-    price: { usd: "$80/article", inr: "₹2,500/article", note: "Price varies by length, research depth and topic." },
+    price: { usd: "$29/article", inr: "₹800/article", note: "Price varies by length, research depth and topic." },
     faqs: [
       { q: "Is your content written by AI?", a: "No. Our content is researched and written by people and reviewed by an editor. We may use tools for research and grammar checks, but the writing is human." },
       { q: "How long are your articles?", a: "Most articles are 1,000 to 2,000 words. We recommend length based on what currently ranks and what the reader needs." },
@@ -329,7 +329,7 @@ export const services: Service[] = [
       { title: "Deliver", text: "Final files in every format you need, plus guidelines." },
     ],
     bestFor: ["New businesses needing a brand", "Brands refreshing an outdated look", "Stores needing consistent product photos"],
-    price: { usd: "$400", inr: "₹15,000", note: "Logo projects from this price. Product photos priced per image." },
+    price: { usd: "$249", inr: "₹10,000", note: "Logo projects from this price. Product photos priced per image." },
     faqs: [
       { q: "How does AI product photography work?", a: "You send raw photos taken on a phone or simple setup. We clean them up, remove backgrounds, correct colour and create consistent catalogue or lifestyle images using AI tools, then check every image by hand." },
       { q: "How many logo concepts do I get?", a: "Usually 3 concepts, followed by revisions on the direction you choose." },
@@ -374,7 +374,7 @@ export const services: Service[] = [
       { title: "Support", text: "Monitoring, fixes and improvements as your needs grow." },
     ],
     bestFor: ["Teams doing repetitive admin every day", "Stores connecting several apps", "Founders building a SaaS product"],
-    price: { usd: "$600", inr: "₹25,000", note: "Simple automations from this price. Custom software quoted per project." },
+    price: { usd: "$499", inr: "₹20,000", note: "Simple automations from this price. Custom software quoted per project." },
     faqs: [
       { q: "What kind of tasks can be automated?", a: "Common examples are order notifications, lead routing to a CRM, report generation, product data updates, support reply drafts and syncing data between apps." },
       { q: "Is my data safe with AI tools?", a: "We choose tools and settings that fit your privacy needs and never send sensitive data to services you haven't approved." },
@@ -418,7 +418,7 @@ export const services: Service[] = [
       { title: "Report", text: "A clear monthly report of everything done." },
     ],
     bestFor: ["Businesses without a developer", "Sites built on WordPress or Shopify", "Anyone whose website brings leads or sales"],
-    price: { usd: "$99/mo", inr: "₹3,999/mo", note: "3-month minimum, then monthly." },
+    price: { usd: "$49/mo", inr: "₹2,999/mo", note: "3-month minimum, then monthly." },
     faqs: [
       { q: "What happens if my site gets hacked?", a: "We restore it from a clean backup, remove the cause and harden security. Clean-up is included for sites on our care plan." },
       { q: "Do you maintain sites you didn't build?", a: "Yes. We start with a health audit and fix any urgent issues first." },

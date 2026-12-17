@@ -7,6 +7,7 @@ import { FinalCta, Head, HeroButtons, Kicker, PageHero } from "@/components/Sect
 import { agencyFaqs } from "@/lib/content";
 import { faqSchema, pageMeta, serviceSchema } from "@/lib/seo";
 import { domainOf, portfolio } from "@/lib/portfolio";
+import { ClientLogo } from "@/components/Logos";
 
 /** Projects delivered for clients outside India, plus agency work. */
 const intl = ["tripod-global", "meed-metals", "rana-canada", "sanctuaire-exotique", "kefilwe-tsela", "nebula-agency"].map((id) => portfolio.find((p) => p.id === id)!);
@@ -67,6 +68,7 @@ export default function WhiteLabelPage() {
             {intl.map((p) => (
               <li key={p.id}>
                 <a href={p.url} target="_blank" rel="noopener noreferrer">
+                  <ClientLogo p={p} size="md" />
                   <b>{p.name}</b>
                   <span>{p.about}</span>
                   <em>{domainOf(p.url)}<Icon name="arrow" /></em>

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { formatDate, type BlogPost } from "@/lib/blog";
 import SanityImg from "./SanityImg";
@@ -10,6 +11,8 @@ export default function PostCard({ post, index = 0, feature = false, headingLeve
       <div className={`cover cover-${(index % 5) + 1}`}>
         {post.cover?.asset ? (
           <SanityImg image={post.cover} alt="" aspect={feature ? 4 / 3 : 2} sizes={feature ? "(max-width: 900px) 100vw, 640px" : "(max-width: 600px) 100vw, (max-width: 900px) 50vw, 400px"} priority={feature} className="cover-img" />
+        ) : post.coverUrl ? (
+          <Image src={post.coverUrl} alt="" fill className="cover-img" priority={feature} sizes={feature ? "(max-width: 900px) 100vw, 640px" : "(max-width: 600px) 100vw, (max-width: 900px) 50vw, 400px"} />
         ) : (
           <div className="cover-px" />
         )}

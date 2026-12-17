@@ -313,7 +313,7 @@ form{background:#fff;color:var(--void);border-radius:28px;padding:30px;display:g
 form h3{font-size:22px}
 label{display:grid;gap:6px;font-size:14px;font-weight:500}
 input,select{font:inherit;height:50px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bone);color:var(--void)}
-input:focus,select:focus{outline:none;border-color:var(--volt);background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--volt);background-color:#fff}
 input.err{border-color:#E5294F}
 .err-msg{font-size:13px;color:#C21E4A;min-height:0}
 form .btn{width:100%;margin-top:4px}

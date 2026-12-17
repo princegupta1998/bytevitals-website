@@ -9,6 +9,16 @@ import { serviceBySlug, services } from "@/lib/services";
 import { faqSchema, pageMeta, serviceSchema } from "@/lib/seo";
 import { getPosts } from "@/lib/blog";
 import PostCard from "@/components/blog/PostCard";
+import SitePreview from "@/components/SitePreview";
+import { ClientLogo } from "@/components/Logos";
+import { portfolio, type PortfolioItem } from "@/lib/portfolio";
+
+/** Real builds shown on build services only (we don't claim SEO or content work for these clients). */
+const BUILDS: Record<string, { title: string; ids: string[] }> = {
+  "shopify-development": { title: "Recent Shopify stores", ids: ["sarayuweaves", "aadvik-crystals", "dharaa-by-smriti"] },
+  "woocommerce-development": { title: "Recent WooCommerce stores", ids: ["toqri", "kalamkari", "bee9"] },
+  "web-development": { title: "Recent websites", ids: ["tripod-global", "birla-fertility", "digisigns"] },
+};
 
 export const dynamicParams = false;
 
@@ -28,6 +38,8 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
   const s = serviceBySlug(slug);
   if (!s) notFound();
   const related = s.related.map(serviceBySlug).filter((r): r is NonNullable<typeof r> => !!r);
+  const builds = BUILDS[s.slug];
+  const buildItems = (builds?.ids || []).map((id) => portfolio.find((x) => x.id === id)).filter((x): x is PortfolioItem => !!x);
   // Guides tagged with this service (topic cluster: service page <-> blog posts).
   const guides = (await getPosts()).filter((p) => !p.noindex && p.related.includes(s.slug)).slice(0, 3);
 
@@ -110,6 +122,28 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
           <Faq items={s.faqs} />
         </div>
       </section>
+
+      {buildItems.length > 0 && (
+        <section className="sec light-sec" data-theme="light" style={{ paddingTop: 0 }}>
+          <div className="c">
+            <div className="builds-head">
+              <h2 style={{ fontSize: 28 }}>{builds!.title}</h2>
+              <Link href="/work" className="btn b-line"><span className="fill" />See all work<Icon name="arrow" /></Link>
+            </div>
+            <ul className="builds" data-anim="stagger">
+              {buildItems.map((b) => (
+                <li key={b.id}>
+                  <a href={b.url} target="_blank" rel="noopener noreferrer" className="build-card" data-cursor="Visit">
+                    <SitePreview p={b} phone sizes="(max-width: 720px) 100vw, 33vw" />
+                    <span className="build-info"><ClientLogo p={b} size="sm" /><span><b>{b.name}</b><small>{b.about}</small></span></span>
+                    <span className="sr-only"> (opens the live website in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {guides.length > 0 && (
         <section className="sec light-sec" data-theme="light" style={{ paddingTop: 0 }}>

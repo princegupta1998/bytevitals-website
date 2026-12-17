@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -23,6 +24,7 @@ export async function generateStaticParams() {
 function shareImage(p: BlogPostFull) {
   const img = hasImage(p.ogImage) ? p.ogImage : hasImage(p.cover) ? p.cover : null;
   if (img) return { url: urlFor(img).width(1200).height(630).fit("crop").url(), width: 1200, height: 630, alt: p.title };
+  if (p.coverUrl) return { url: p.coverUrl, width: 1600, height: 900, alt: p.coverAlt || p.title };
   return { url: ogImageUrl({ title: p.title, kicker: p.category.title }), width: 1200, height: 630, alt: p.title };
 }
 
@@ -102,6 +104,12 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
             {hasImage(p.cover) && (
               <figure className="post-cover">
                 <SanityImg image={p.cover} alt={p.cover.alt} aspect={16 / 9} priority sizes="(max-width: 900px) 100vw, 760px" />
+              </figure>
+            )}
+
+            {!hasImage(p.cover) && p.coverUrl && (
+              <figure className="post-cover">
+                <Image src={p.coverUrl} width={1600} height={900} alt={p.coverAlt || ""} priority sizes="(max-width: 900px) 100vw, 760px" />
               </figure>
             )}
 

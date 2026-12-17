@@ -11,12 +11,16 @@ import { ServiceVisual } from "@/components/Visuals";
 import { FinalCta, Head, Kicker } from "@/components/Sections";
 import { site } from "@/lib/site";
 import { homeServices } from "@/lib/services";
-import { departments, homeFaqs, models, platforms, processSteps } from "@/lib/content";
+import { departments, homeFaqs, models, processSteps } from "@/lib/content";
+import { ClientLogo, TechMark, pickTech } from "@/components/Logos";
+import { mediaOf } from "@/lib/work-media";
 import { faqSchema, ogImage, pageMeta } from "@/lib/seo";
 import { getPosts } from "@/lib/blog";
 import PostCard from "@/components/blog/PostCard";
 import { domainOf, industries, industryOf, portfolio } from "@/lib/portfolio";
 
+const homeTech = pickTech(["shopify", "woocommerce", "wordpress", "elementor", "nextdotjs", "react", "figma", "googlesearchconsole", "googleanalytics", "semrush", "cloudflare", "zapier", "razorpay", "stripe"]);
+const withLogos = portfolio.filter((p) => mediaOf(p.id)?.logo);
 const homeWork = ["tripod-global", "birla-fertility", "toqri"].map((id) => portfolio.find((p) => p.id === id)!);
 
 export const metadata: Metadata = {
@@ -80,9 +84,9 @@ export default async function Home() {
       <div className="platforms">
         <p className="plat-label">Platforms and tools we work with every day</p>
         <div className="plat-track" aria-hidden="true">
-          {[...platforms, ...platforms].map((p, i) => <span key={i}>{p}</span>)}
+          {[...homeTech, ...homeTech].map((t, i) => <span key={i}><TechMark t={t} mono size={22} />{t.title}</span>)}
         </div>
-        <p className="sr-only">{platforms.join(", ")}</p>
+        <p className="sr-only">{homeTech.map((t) => t.title).join(", ")}</p>
       </div>
 
       {/* STATEMENT */}
@@ -100,7 +104,7 @@ export default async function Home() {
       <section className="clients" data-theme="light" aria-label="Brands we've built for">
         <p>Brands we&apos;ve built websites and stores for</p>
         <div className="clients-track" aria-hidden="true">
-          {[...portfolio, ...portfolio].map((p, i) => <span key={i}>{p.name}</span>)}
+          {[...withLogos, ...withLogos].map((p, i) => <ClientLogo key={i} p={p} size="lg" />)}
         </div>
         <p className="sr-only">{portfolio.map((p) => p.name).join(", ")}</p>
       </section>
@@ -166,11 +170,11 @@ export default async function Home() {
             {homeWork.map((p) => (
               <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer" className="case" data-cursor="Visit">
                 <div className="ci">
-                  <div className="ctags"><span>{p.platform}</span><span>{industryOf(p.industry).name}</span></div>
+                  <div className="ctags"><ClientLogo p={p} size="md" /><span>{p.platform}</span><span>{industryOf(p.industry).name}</span></div>
                   <div><h3>{p.name}</h3><p>{p.about}.</p></div>
                   <div className="cres cres-text"><div><b>{p.scope}</b><span>What we did</span></div><div><b>{domainOf(p.url)}</b><span>Live site, opens in a new tab</span></div></div>
                 </div>
-                <SitePreview p={p} />
+                <SitePreview p={p} phone sizes="(max-width: 1100px) 100vw, 60vw" />
               </a>
             ))}
           </div>

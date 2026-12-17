@@ -145,7 +145,7 @@ main{display:block}
 .channel span{font-size:14px;color:var(--ink-soft)}
 .lead-form{box-shadow:0 40px 90px -50px rgba(5,6,26,.45);border:1px solid var(--line)}
 .lead-form textarea{font:inherit;min-height:120px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bone);color:var(--void);resize:vertical}
-.lead-form textarea:focus{outline:none;border-color:var(--volt);background:#fff}
+.lead-form textarea:focus{outline:none;border-color:var(--volt);background-color:#fff}
 .lead-form .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
 .consent{font-size:12.5px;color:var(--ink-soft);line-height:1.5}
@@ -432,7 +432,8 @@ select{
   background-repeat:no-repeat;background-position:right 18px center;background-size:12px 8px;
 }
 select::-ms-expand{display:none}
-select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%233D4BFF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* Only change colour on focus: never use the "background" shorthand on selects, it resets repeat/size/position. */
+select:focus{background-color:#fff;background-repeat:no-repeat;background-position:right 18px center;background-size:12px 8px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%233D4BFF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 input{padding:0 16px}
 .lead-form label > *{width:100%}
 .lead-form .opt{font-weight:400;color:var(--ink-soft)}
@@ -515,3 +516,66 @@ input{padding:0 16px}
   .toc-desktop{display:none}
   .toc-mobile{display:block}
 }
+
+/* ================= v3: real project screenshots and logos ================= */
+/* Browser frame with the real site; hovering the card scrolls through the full page. */
+.sp-real .sp-view{position:relative;height:calc(100% - 31px);overflow:hidden;container-type:size;background:#fff}
+.sp-real .sp-shot{display:block;width:100%;height:auto;transform:translateY(0);transition:transform 1.1s var(--ease);will-change:transform}
+a:hover .sp-real .sp-shot,a:focus-visible .sp-real .sp-shot{transform:translateY(calc(-100% + 100cqh));transition:transform var(--dur,6s) cubic-bezier(.42,0,.58,1)}
+.sp-real.has-phone .sp-browser{right:20%}
+.sp-phone{position:absolute;right:5%;bottom:7%;width:24%;max-width:210px;padding:5px;border-radius:24px;background:#0B0C1A;box-shadow:0 30px 60px -20px rgba(5,6,26,.65),0 0 0 1px rgba(255,255,255,.08) inset;transition:transform .8s var(--ease)}
+.sp-phone-screen{border-radius:19px;overflow:hidden;aspect-ratio:9/18.5;background:#fff}
+.sp-phone-screen img{display:block;width:100%;height:auto}
+a:hover .sp-phone{transform:translateY(-10px) rotate(-1.5deg)}
+@media (prefers-reduced-motion:reduce){a:hover .sp-real .sp-shot,a:focus-visible .sp-real .sp-shot{transform:none}a:hover .sp-phone{transform:none}}
+
+/* Logo tiles (light logos get a dark tile) */
+.lt{display:inline-grid;place-items:center;flex:none;background:#fff;border:1px solid rgba(5,6,26,.08);border-radius:12px;overflow:hidden}
+.lt img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.lt-dark{background:#0B0D2A;border-color:#0B0D2A}
+.lt-sm{width:56px;height:38px;padding:5px 6px;border-radius:10px}
+.lt-md{width:72px;height:48px;padding:7px 9px}
+.lt-lg{width:168px;height:84px;padding:14px 20px;border-radius:16px}
+.lt-text{font-size:13px;font-weight:700;color:var(--volt);background:var(--bone)}
+
+/* Home: client logos marquee, tech marquee */
+.clients{padding-bottom:8px}
+.clients-track{gap:14px;padding:6px 0 34px}
+.clients-track .lt{box-shadow:0 14px 30px -22px rgba(5,6,26,.35)}
+.plat-track span{display:inline-flex;align-items:center;gap:12px;font-size:20px}
+.plat-track span svg{opacity:.85}
+
+/* Home: selected work cards */
+.case .sp{min-height:440px}
+.ctags{align-items:center}
+.ctags .lt{opacity:1;border:1px solid rgba(5,6,26,.08);padding:7px 9px;border-radius:12px;font-size:0;margin-right:6px}
+
+/* Work: featured bento */
+.fw-info{align-items:center}
+.fw-text{flex:1;min-width:0}
+.fw-1 .sp{min-height:460px}
+
+/* Work: list rows */
+.wx-name{display:inline-flex;align-items:center;gap:14px}
+.wx-thumb{display:none}
+@media (max-width:900px){
+  .wx-row{grid-template-columns:92px 1fr auto;grid-template-areas:"thumb name go" "thumb about go" "thumb meta go";column-gap:14px}
+  .wx-thumb{grid-area:thumb;display:block;width:92px;height:62px;border-radius:10px;overflow:hidden;border:1px solid var(--line);align-self:center}
+  .wx-thumb img{width:100%;height:auto;display:block}
+  .wx-name .lt{display:none}
+}
+.wx-float .sp{border-radius:18px}
+
+/* Service pages: recent builds */
+.builds-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+.builds{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:0;padding:0}
+.build-card{display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:#fff;border:1px solid var(--line);transition:border-color .3s,box-shadow .5s}
+.build-card:hover{border-color:var(--volt);box-shadow:0 40px 80px -46px rgba(5,6,26,.5)}
+.build-card .sp{aspect-ratio:4/3;min-height:0;height:auto}
+.build-info{display:flex;align-items:center;gap:12px;padding:16px 18px;border-top:1px solid var(--line)}
+.build-info b{display:block;font-size:17px;letter-spacing:-.02em}
+.build-info small{display:block;font-size:13px;color:var(--ink-soft);margin-top:2px}
+@media (max-width:900px){.builds{grid-template-columns:1fr}}
+
+/* White-label: international proof cards with logos */
+.intl a .lt{margin-bottom:8px}
