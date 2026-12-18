@@ -5,7 +5,9 @@ export type Block =
   | { t: "ul"; items: string[] }
   | { t: "ol"; items: string[] }
   | { t: "note"; text: string }
-  | { t: "table"; head: string[]; rows: string[][] };
+  | { t: "table"; head: string[]; rows: string[][] }
+  /** A recommended tool card from lib/tools.ts (affiliate links are labelled and marked sponsored). */
+  | { t: "tool"; id: string };
 
 export type Post = {
   slug: string;
@@ -28,6 +30,72 @@ export type Post = {
 };
 
 export const posts: Post[] = [
+  {
+    slug: "web-hosting-small-business-india",
+    cover: "/blog/web-hosting-small-business-india.webp",
+    coverAlt: "Shared, cloud and VPS hosting compared on a card",
+    seoTitle: "Web Hosting for Small Business Websites in India: How to Choose",
+    seoDescription: "Shared, cloud or VPS? What to check before you buy hosting for a small business website in India, which hosting we recommend, and when you don't need hosting at all.",
+    title: "How to choose web hosting for a small business website in India",
+    description:
+      "Shared, cloud or VPS hosting explained in plain English, what to check before you buy, the hosting we recommend for small business websites, and when you don't need to buy hosting at all.",
+    category: "Web development",
+    date: "2026-12-18",
+    readMins: 7,
+    author: "ByteVitals Engineering",
+    related: ["web-development", "website-maintenance", "woocommerce-development"],
+    body: [
+      { t: "p", text: "Hosting is the computer your website lives on. Choose badly and your site is slow, goes down at the worst moments or gets more expensive every year. Choose well and you won't think about it again." },
+      { t: "p", text: "This guide explains the main types of hosting, what to check before you pay, and what we recommend to clients with small business websites, blogs and WooCommerce stores." },
+      { t: "note", text: "Some links in this guide are affiliate or referral links. If you buy through them, we may earn a reward at no extra cost to you. We only recommend hosting we use on client projects." },
+      { t: "h2", text: "First: do you need hosting at all?" },
+      { t: "ul", items: [
+        "Shopify store: no. Hosting is included in your Shopify plan. You only need a domain name.",
+        "WordPress or WooCommerce website: yes. You need hosting plus a domain.",
+        "Custom Next.js or React website: usually not traditional hosting. These run on platforms like Vercel, often free for small sites.",
+      ] },
+      { t: "h2", text: "Types of hosting, in plain English" },
+      { t: "table", head: ["Type", "What it is", "Best for"], rows: [
+        ["Shared hosting", "Your site shares a server with other sites. Cheapest and easiest.", "Business websites, blogs, portfolios, small stores"],
+        ["Cloud hosting", "More power and resources, still managed for you.", "Growing WooCommerce stores, busy blogs"],
+        ["VPS", "Your own virtual server. Full control, needs technical skills.", "Custom apps, developers, agencies"],
+        ["Managed WordPress", "Hosting tuned for WordPress, with updates and caching handled.", "Owners who want less maintenance"],
+      ] },
+      { t: "p", text: "Most small business websites in India run perfectly well on good shared hosting. Move up to cloud hosting when your store gets regular traffic, or when your host tells you you're using too many resources." },
+      { t: "h2", text: "What to check before you buy" },
+      { t: "ul", items: [
+        "Renewal price: first-term prices are often much lower than renewal prices. Compare the renewal price, not just the offer.",
+        "Server location: if most visitors are in India, a server in India or nearby Asia loads faster for them.",
+        "Free SSL: your site must load on https. Good hosts include SSL at no extra cost.",
+        "Backups: check how often backups run and how easy they are to restore. Don't rely on your host's backups alone.",
+        "Business email: check whether email accounts on your domain are included, or extra.",
+        "Support: 24/7 chat support matters when your site goes down at night.",
+        "Easy dashboard: a simple control panel saves time for non-technical owners.",
+      ] },
+      { t: "h2", text: "The hosting we recommend" },
+      { t: "p", text: "For small business websites, WordPress blogs and small WooCommerce stores, we usually recommend Hostinger. It's affordable, installs WordPress in one click, includes SSL and has a dashboard most owners find easy. Buy through our link, or use referral code 1PRINCE017, and you get 20% off your first purchase." },
+      { t: "tool", id: "hostinger" },
+      { t: "p", text: "It's not the right choice for every project. Large stores with heavy traffic need cloud or VPS hosting with more resources, and we'll tell you if that's you." },
+      { t: "h2", text: "Or let us host it for you" },
+      { t: "p", text: "If you have one small website and don't want to buy a full hosting plan or deal with renewals, we can host it for you for ₹1,500 a year. We set it up, move your site if needed and remind you before renewal." },
+      { t: "tool", id: "bytevitals-hosting" },
+      { t: "h2", text: "After you buy: a quick setup checklist" },
+      { t: "ol", items: [
+        "Point your domain to the hosting (or buy the domain from the same provider).",
+        "Install WordPress and turn on SSL so the site loads on https.",
+        "Set up a caching plugin and compress images for speed.",
+        "Create a business email address like hello@yourbrand.com.",
+        "Add the site to Google Search Console and submit your sitemap.",
+        "Set up off-site backups, or get a care plan that includes them.",
+      ] },
+    ],
+    faqs: [
+      { q: "How much does hosting cost for a small business website in India?", a: "Good shared hosting for a small business website usually costs a few thousand rupees a year, and renewal prices are often higher than first-term offers. Our own hosting plan is ₹1,500 a year for one small website." },
+      { q: "Is shared hosting good enough for a business website?", a: "Yes, for most business websites, blogs and small stores. Upgrade to cloud hosting when traffic or store orders grow." },
+      { q: "Do I need hosting for a Shopify store?", a: "No. Shopify includes hosting. You only need a domain name." },
+      { q: "Can you set up hosting for me?", a: "Yes. We can host your website on our plan, or set up hosting in your own account and move your existing site." },
+    ],
+  },
   {
     slug: "shopify-vs-woocommerce",
     cover: "/blog/shopify-vs-woocommerce.webp",

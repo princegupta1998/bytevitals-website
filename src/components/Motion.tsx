@@ -10,7 +10,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import type Lenis from "lenis";
-import { loadMotion } from "@/lib/motion-lib";
+import { loadLenis, loadMotion, yieldToMain } from "@/lib/motion-lib";
 
 declare global {
   interface Window {
@@ -26,6 +26,64 @@ const idle = (fn: () => void) =>
 const cancelIdle = (id: number) =>
   typeof window.cancelIdleCallback === "function" ? window.cancelIdleCallback(id) : window.clearTimeout(id);
 
+const PHONE = "(max-width: 720px)";
+
+/** Count a number up from 0 (used on phones instead of GSAP). */
+function countUp(c: HTMLElement) {
+  const n = Number(c.dataset.count), suf = c.dataset.suffix || "";
+  if (!Number.isFinite(n)) return;
+  const t0 = performance.now(), dur = 1400;
+  const step = (now: number) => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    c.textContent = Math.round(n * e) + suf;
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/** Show the end state of the AI answer demo (it only animates on large screens). */
+function fillAi(el: HTMLElement) {
+  const qEl = el.querySelector<HTMLElement>("[data-q]");
+  if (qEl) qEl.textContent = el.dataset.question || "";
+  el.querySelectorAll(".w, .step, .cite, .srcs, .report").forEach((n) => n.classList.add("on"));
+}
+
+function revealAll() {
+  document.querySelectorAll<HTMLElement>('[data-anim="ai"]').forEach(fillAi);
+  return () => {};
+}
+
+/** Lightweight scroll reveals for phones: CSS transitions toggled by IntersectionObserver. */
+function lightReveal() {
+  const html = document.documentElement;
+  const els = Array.from(document.querySelectorAll<HTMLElement>('[data-anim="fade"],[data-anim="lines"],[data-anim="stagger"]'));
+  // Anything already on screen stays visible (no flash); the rest waits below the fold.
+  els.forEach((el) => {
+    if (el.dataset.anim === "stagger") Array.from(el.children).forEach((c, k) => (c as HTMLElement).style.setProperty("--i", String(Math.min(k, 8))));
+    if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("in");
+  });
+  html.classList.add("io");
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px -8% 0px" });
+  els.forEach((el) => { if (!el.classList.contains("in")) io.observe(el); });
+
+  document.querySelectorAll<HTMLElement>('[data-anim="ai"]').forEach(fillAi);
+
+  // Hero stats count up once the hero is showing.
+  const counters = Array.from(document.querySelectorAll<HTMLElement>('[data-anim="hero"] [data-count]'));
+  const run = () => counters.forEach(countUp);
+  const waits = !!document.querySelector("[data-wait-intro]") && !html.classList.contains("intro-done") && !html.classList.contains("intro-seen") && !html.classList.contains("no-intro");
+  if (waits) window.addEventListener("bv:reveal", run, { once: true }); else run();
+
+  return () => {
+    io.disconnect();
+    window.removeEventListener("bv:reveal", run);
+    els.forEach((el) => el.classList.remove("in"));
+    html.classList.remove("io");
+  };
+}
+
 export default function Motion() {
   const pathname = usePathname();
 
@@ -35,7 +93,7 @@ export default function Motion() {
     if (reduceMotion() || !finePointer()) return;
     let cancelled = false;
     let cleanup = () => {};
-    loadMotion().then(({ gsap, ScrollTrigger, Lenis: LenisCtor }) => {
+    Promise.all([loadMotion(), loadLenis()]).then(([{ gsap, ScrollTrigger }, LenisCtor]) => {
       if (cancelled) return;
       const lenis = new LenisCtor({ lerp: 0.09 });
       window.bvLenis = lenis;
@@ -107,15 +165,22 @@ export default function Motion() {
     let cancelled = false;
     let teardown = () => {};
 
+    // Phones: CSS reveals driven by IntersectionObserver. No animation library is downloaded.
+    if (window.matchMedia(PHONE).matches) {
+      const stop = reduce ? revealAll() : lightReveal();
+      return () => { cancelled = true; stop(); };
+    }
+
     const idleId = idle(() => {
       loadMotion().then(({ gsap, ScrollTrigger, SplitText }) => {
         if (cancelled) return;
         const mm = gsap.matchMedia();
         const startCounters: (() => void)[] = [];
 
-        const ctx = gsap.context(() => {
-          const els = Array.from(document.querySelectorAll<HTMLElement>("[data-anim]"));
-          els.forEach((el, i) => {
+        const narrow = window.matchMedia("(max-width: 720px)").matches;
+        const ctx = gsap.context(() => {});
+        const setup = (el: HTMLElement, i: number) => {
+          {
             const prio = -i; // earlier in the page refreshes first
             const st = (vars: ScrollTrigger.Vars = {}) => ({ trigger: el, refreshPriority: prio, ...vars });
             switch (el.dataset.anim) {
@@ -136,6 +201,8 @@ export default function Motion() {
               }
               case "lines": {
                 if (reduce) break;
+                // Phones: a simple fade. Splitting every heading into lines is the costliest setup step.
+                if (narrow) { gsap.from(el, { opacity: 0, y: 28, duration: 0.9, ease: "expo.out", scrollTrigger: st({ start: "top 92%" }) }); break; }
                 const split = SplitText.create(el, { type: "lines", mask: "lines", aria: "none" });
                 gsap.from(split.lines, { yPercent: 105, duration: 1.1, ease: "expo.out", stagger: 0.07, scrollTrigger: st({ start: "top 88%" }) });
                 break;
@@ -220,9 +287,10 @@ export default function Motion() {
                 break;
               }
             }
-          });
-        });
+          }
+        };
 
+        const finish = () => {
         // Counters start with the hero (after the intro on the home page).
         const html = document.documentElement;
         const runCounters = () => startCounters.splice(0).forEach((f) => f());
@@ -246,6 +314,20 @@ export default function Motion() {
           mm.revert();
           ctx.revert();
         };
+        };
+
+        // Set up one section at a time, yielding in between, so the page stays responsive
+        // (no long main-thread tasks while the visitor starts reading or scrolling).
+        teardown = () => { mm.revert(); ctx.revert(); };
+        (async () => {
+          const els = Array.from(document.querySelectorAll<HTMLElement>("[data-anim]"));
+          for (let i = 0; i < els.length; i++) {
+            if (cancelled) return;
+            ctx.add(() => setup(els[i], i));
+            if (i % 2 === 1) await yieldToMain();
+          }
+          if (!cancelled) finish();
+        })();
       });
     });
 

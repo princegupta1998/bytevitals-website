@@ -5,6 +5,8 @@ import { headingIds, slugify, type BlogPostFull } from "@/lib/blog";
 import { site } from "@/lib/site";
 import type { SanityImage } from "@/sanity/image";
 import SanityImg from "./SanityImg";
+import ToolCard from "@/components/ToolCard";
+import { toolById } from "@/lib/tools";
 
 /* ---------- built-in posts ---------- */
 
@@ -17,6 +19,10 @@ function LocalBlock({ b }: { b: Block }) {
     case "ol": return <ol>{b.items.map((i) => <li key={i}>{i}</li>)}</ol>;
     case "note": return <aside className="callout tip"><p>{b.text}</p></aside>;
     case "table": return <Table head={b.head} rows={b.rows} />;
+    case "tool": {
+      const tool = toolById(b.id);
+      return tool ? <ToolCard t={tool} compact /> : null;
+    }
   }
 }
 
@@ -53,8 +59,11 @@ function components(ids: Map<string, string>): PortableTextComponents {
     marks: {
       link: ({ children, value }) => {
         const href: string = value?.href || "#";
-        if (isInternal(href)) return <Link href={href.replace(site.url, "") || "/"}>{children}</Link>;
-        const rel = ["noopener", "noreferrer", value?.nofollow ? "nofollow" : ""].filter(Boolean).join(" ");
+        const path = href.replace(site.url, "");
+        // Affiliate redirects (/go/...) are outbound and sponsored.
+        if (path.startsWith("/go/")) return <a href={path} target="_blank" rel="sponsored nofollow noopener">{children}<span className="sr-only"> (opens in a new tab)</span></a>;
+        if (isInternal(href)) return <Link href={path || "/"}>{children}</Link>;
+        const rel = ["noopener", "noreferrer", value?.nofollow ? "sponsored nofollow" : ""].filter(Boolean).join(" ");
         return <a href={href} target="_blank" rel={rel}>{children}<span className="sr-only"> (opens in a new tab)</span></a>;
       },
       code: ({ children }) => <code>{children}</code>,
@@ -72,6 +81,10 @@ function components(ids: Map<string, string>): PortableTextComponents {
       table: ({ value }: { value: { caption?: string; head?: string[]; rows?: { cells?: string[] }[] } }) => (
         <Table caption={value.caption} head={value.head || []} rows={(value.rows || []).map((r) => r.cells || [])} />
       ),
+      toolCard: ({ value }: { value: { tool?: string } }) => {
+        const tool = value.tool ? toolById(value.tool) : undefined;
+        return tool ? <ToolCard t={tool} compact /> : null;
+      },
       codeBlock: ({ value }: { value: { language?: string; code?: string } }) => (
         <pre className="code" data-lang={value.language}><code>{value.code}</code></pre>
       ),

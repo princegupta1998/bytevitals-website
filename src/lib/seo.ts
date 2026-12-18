@@ -225,22 +225,22 @@ export const portfolioSchema = (items: { name: string; url: string; about: strin
 });
 
 /** Pricing page: monthly plans as an OfferCatalog in INR and USD. */
-export const offerCatalogSchema = (plans: { name: string; for: string; usd: string; inr: string }[]) => {
+export const offerCatalogSchema = (plans: { name: string; for: string; usd: string; inr: string; per?: string }[]) => {
   const num = (v: string) => v.replace(/[^0-9.]/g, "");
   return {
     "@context": "https://schema.org",
     "@type": "OfferCatalog",
-    name: `${site.name} monthly plans`,
+    name: `${site.name} plans`,
     url: `${site.url}/pricing`,
     itemListElement: plans.flatMap((p) => [
       { cur: "INR", v: p.inr },
       { cur: "USD", v: p.usd },
-    ].map(({ cur, v }) => ({
+    ].map(({ cur, v }) => ({ cur, v, yearly: p.per === "/year" })).map(({ cur, v, yearly }) => ({
       "@type": "Offer",
-      name: `${p.name} plan`,
+      name: yearly ? p.name : `${p.name} plan`,
       description: p.for,
       seller: { "@id": ORG_ID },
-      priceSpecification: { "@type": "UnitPriceSpecification", price: num(v), priceCurrency: cur, unitText: "MONTH", referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" } },
+      priceSpecification: { "@type": "UnitPriceSpecification", price: num(v), priceCurrency: cur, unitText: yearly ? "YEAR" : "MONTH", referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: yearly ? "ANN" : "MON" } },
     }))),
   };
 };

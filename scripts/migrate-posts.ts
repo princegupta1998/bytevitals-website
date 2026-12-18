@@ -36,6 +36,7 @@ function toPortableText(blocks: Block[]): Record<string, unknown>[] {
       case "ol": return b.items.map((i) => block(i, "normal", "number"));
       case "note": return [{ _type: "callout", _key: key(), tone: "tip", text: b.text }];
       case "table": return [{ _type: "table", _key: key(), head: b.head, rows: b.rows.map((cells) => ({ _type: "row", _key: key(), cells })) }];
+      case "tool": return [{ _type: "toolCard", _key: key(), tool: b.id }];
     }
   });
 }

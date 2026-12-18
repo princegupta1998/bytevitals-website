@@ -4,20 +4,20 @@ import Faq from "@/components/Faq";
 import Plans from "@/components/Plans";
 import JsonLd from "@/components/JsonLd";
 import { FinalCta, Head, Kicker, PageHero } from "@/components/Sections";
-import { models, plans, pricingFaqs } from "@/lib/content";
+import { hostingPlan, models, plans, pricingFaqs } from "@/lib/content";
 import { services } from "@/lib/services";
 import { faqSchema, offerCatalogSchema, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Pricing: Website, Shopify, SEO & Monthly Plans",
-  description: "Clear prices: websites from ₹10,000, Shopify stores from ₹15,000 and monthly care plans from ₹2,999 ($49). Fixed quotes, no hidden fees.",
+  description: "Clear prices: websites from ₹10,000, Shopify stores from ₹15,000 and care plans from ₹2,999 a month and hosting from ₹1,500 a year. Fixed quotes, no hidden fees.",
   path: "/pricing",
 });
 
 export default function PricingPage() {
   return (
     <>
-      <JsonLd data={[faqSchema(pricingFaqs), offerCatalogSchema(plans)]} />
+      <JsonLd data={[faqSchema(pricingFaqs), offerCatalogSchema([...plans, hostingPlan])]} />
       <PageHero crumbs={[{ name: "Pricing", path: "/pricing" }]} kicker="Pricing" title="Clear prices. No surprises." sub="Fixed quotes for projects and simple monthly plans for ongoing work. Prices shown in USD and INR." />
       <section className="sec light-sec" data-theme="light">
         <div className="c">

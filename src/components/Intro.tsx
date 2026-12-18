@@ -18,7 +18,9 @@ export default function Intro() {
     let seen = false;
     try { seen = sessionStorage.getItem("bvIntro") === "1"; } catch { /* storage unavailable */ }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!el || seen || reduce || html.classList.contains("intro-done")) {
+    // The intro plays on tablets and desktops. Phones skip it so the page shows instantly
+    // (to show it on phones too, remove the "no-intro" check here and in SiteChrome's boot script).
+    if (!el || seen || reduce || html.classList.contains("intro-done") || html.classList.contains("no-intro")) {
       if (el) el.style.display = "none";
       reveal();
       return;

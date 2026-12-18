@@ -41,9 +41,17 @@ void main(){vec2 c=abs(gl_PointCoord-.5);float d=max(c.x,c.y);if(d>.42)discard;f
  vec3 col=mix(volt,lil,smoothstep(-.3,.4,vN));col=mix(col,pul,smoothstep(.35,.7,vN));
  gl_FragColor=vec4(col,a*vA);}`;
 
-export function startOrb(canvas: HTMLCanvasElement, hero: HTMLElement, ScrollTrigger: typeof ST): () => void {
-  const gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: false });
-  if (!gl) return () => {};
+/** Returns a cleanup function, or null when the orb can't run well (the static background stays). */
+export function startOrb(canvas: HTMLCanvasElement, hero: HTMLElement, ScrollTrigger: typeof ST): (() => void) | null {
+  const gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: false, failIfMajorPerformanceCaveat: true });
+  if (!gl) return null;
+  // Skip on software rendering (no GPU acceleration): drawing 15,000 particles on the CPU would make the page sluggish.
+  const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+  const renderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : "";
+  if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer)) {
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return null;
+  }
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const compile = (type: number, src: string) => {
     const s = gl.createShader(type)!;
@@ -52,7 +60,7 @@ export function startOrb(canvas: HTMLCanvasElement, hero: HTMLElement, ScrollTri
     return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
   };
   const vs = compile(gl.VERTEX_SHADER, VS), fs = compile(gl.FRAGMENT_SHADER, FS);
-  if (!vs || !fs) return () => {};
+  if (!vs || !fs) return null;
   const pr = gl.createProgram()!;
   gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); gl.useProgram(pr);
 

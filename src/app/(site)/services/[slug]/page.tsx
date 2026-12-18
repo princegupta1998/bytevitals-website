@@ -12,6 +12,12 @@ import PostCard from "@/components/blog/PostCard";
 import SitePreview from "@/components/SitePreview";
 import { ClientLogo } from "@/components/Logos";
 import { portfolio, type PortfolioItem } from "@/lib/portfolio";
+import { ToolLink } from "@/components/ToolCard";
+import { toolById } from "@/lib/tools";
+import { hostingPlan } from "@/lib/content";
+
+/** Services where visitors also need hosting: show our plan and our recommended host. */
+const HOSTING_NOTE = new Set(["web-development", "woocommerce-development", "website-maintenance"]);
 
 /** Real builds shown on build services only (we don't claim SEO or content work for these clients). */
 const BUILDS: Record<string, { title: string; ids: string[] }> = {
@@ -31,6 +37,19 @@ export async function generateMetadata({ params }: PageProps<"/services/[slug]">
   const s = serviceBySlug(slug);
   if (!s) return {};
   return pageMeta({ title: s.metaTitle, description: s.metaDescription, path: `/services/${s.slug}`, kicker: "Services" });
+}
+
+function hostingNote() {
+  const host = toolById("hostinger");
+  return (
+    <aside className="host-note" aria-label="Hosting">
+      <div>
+        <b>Need hosting too?</b>
+        <p>We can host one small website for {hostingPlan.inr}{hostingPlan.per.replace("/", " a ")}, set up by us. Prefer your own account? {host && <>Our pick is <ToolLink t={host} className="hn-link">Hostinger</ToolLink> (referral link: {host.offer}), and we&apos;ll set it up for you.</>}</p>
+      </div>
+      <Link href="/pricing#hosting" className="btn b-line"><span className="fill" />Hosting plan</Link>
+    </aside>
+  );
 }
 
 export default async function ServicePage({ params }: PageProps<"/services/[slug]">) {
@@ -109,6 +128,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
               <Link href="/pricing" className="btn b-line" style={{ color: "#fff" }}><span className="fill" />All pricing</Link>
             </div>
           </div>
+          {HOSTING_NOTE.has(s.slug) && hostingNote()}
           <div className="bestfor" style={{ marginTop: 24 }}>
             <span style={{ background: "none", border: 0, paddingLeft: 0, fontWeight: 600 }}>Best for:</span>
             {s.bestFor.map((b) => <span key={b}>{b}</span>)}

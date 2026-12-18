@@ -10,7 +10,7 @@ const AI_CRAWLERS = [
   "Bingbot", "DuckAssistBot", "Meta-ExternalAgent", "MistralAI-User",
 ];
 
-const PRIVATE = ["/api/", "/studio"];
+const PRIVATE = ["/api/", "/studio", "/go/"];
 
 export default function robots(): MetadataRoute.Robots {
   // Block everything on preview deployments so only production is indexed.

@@ -11,5 +11,6 @@ export const LEAD_SERVICES = [
   "Design & branding",
   "AI & automation",
   "Website maintenance",
+  "Website hosting",
   "White-label partnership",
 ] as const;

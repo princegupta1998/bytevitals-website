@@ -1,6 +1,7 @@
 import { site } from "@/lib/site";
 import { getPost, getPosts, ptText } from "@/lib/blog";
 import type { Block } from "@/lib/posts";
+import { toolById } from "@/lib/tools";
 
 // Full text of every guide in Markdown, for AI assistants (llmstxt.org convention).
 export const revalidate = 3600;
@@ -13,6 +14,10 @@ const localMd = (b: Block) => {
     case "ol": return b.items.map((i, n) => `${n + 1}. ${i}`).join("\n");
     case "note": return `> ${b.text}`;
     case "table": return [`| ${b.head.join(" | ")} |`, `| ${b.head.map(() => "---").join(" | ")} |`, ...b.rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
+    case "tool": {
+      const t = toolById(b.id);
+      return t ? `> Recommended: ${t.name}. ${t.why}` : "";
+    }
     default: return b.text;
   }
 };

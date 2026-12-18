@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { plans } from "@/lib/content";
+import { hostingPlan as h, plans } from "@/lib/content";
 
 /** Monthly plans with a USD / GBP / INR switch. Defaults by visitor country (INR for India, GBP for the UK). */
 type Cur = "usd" | "gbp" | "inr";
@@ -57,6 +57,19 @@ export default function Plans() {
             <Link href={`/contact?plan=${encodeURIComponent(p.name)}`} className={`btn ${p.pick ? "b-volt" : "b-dark"}`}><span className="fill" />{p.cta}</Link>
           </div>
         ))}
+      </div>
+      <div className="host-plan" id="hosting" data-anim="fade">
+        <div className="hp-main">
+          <span className="hp-tag">Yearly</span>
+          <h4>{h.name}</h4>
+          <p className="for">{h.for}</p>
+          <div className="price"><span>{h[cur]}</span><small>{h.per}</small></div>
+        </div>
+        <ul>{h.features.map((f) => <li key={f}>{f}</li>)}</ul>
+        <div className="hp-cta">
+          <Link href={`/contact?plan=${encodeURIComponent(h.name)}&service=${encodeURIComponent("Website hosting")}`} className="btn b-dark"><span className="fill" />{h.cta}</Link>
+          <p>{h.note.split("See our recommended hosting.")[0]}<Link href="/tools#hosting">See our recommended hosting.</Link></p>
+        </div>
       </div>
       <p className="pnote">Every website or store we build includes 1 free month of Care. Prices exclude taxes. Pay annually and get 2 months free.</p>
     </>

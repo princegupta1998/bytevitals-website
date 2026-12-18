@@ -60,6 +60,8 @@ const nextConfig: NextConfig = {
   // Fonts used to draw share images at /og.
   outputFileTracingIncludes: { "/og": ["./src/app/og/*.ttf"] },
   images: { remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }] },
+  // Put the CSS inside each page: one less network round trip before the first paint on mobile.
+  experimental: { inlineCss: true },
   reactStrictMode: true,
   async headers() {
     return [

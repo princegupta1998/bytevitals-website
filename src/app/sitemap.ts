@@ -31,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     u("/white-label", 0.9),
     u("/pricing", 0.8),
     u("/free-audit", 0.8),
+    u("/tools", 0.6),
     u("/work", 0.8, "monthly", PAGES_UPDATED, workShots),
     ...cases.filter((c) => !c.sample).map((c) => u(`/work/${c.slug}`, 0.7)),
     u("/blog", 0.8, "weekly", latestPost),

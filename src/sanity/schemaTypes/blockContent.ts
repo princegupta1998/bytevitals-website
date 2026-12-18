@@ -1,4 +1,7 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { tools } from "../../lib/tools";
+
+const TOOL_OPTIONS = tools.map((t) => ({ title: t.name, value: t.id }));
 
 /** Rich text for blog posts: headings, lists, links, images, callouts, tables and code. */
 export const blockContent = defineType({
@@ -56,7 +59,27 @@ export const blockContent = defineType({
     defineArrayMember({ type: "callout" }),
     defineArrayMember({ type: "table" }),
     defineArrayMember({ type: "codeBlock" }),
+    defineArrayMember({ type: "toolCard" }),
   ],
+});
+
+/** Embeds a recommended tool card (from src/lib/tools.ts). Affiliate links are labelled and marked sponsored automatically. */
+export const toolCard = defineType({
+  name: "toolCard",
+  title: "Recommended tool",
+  type: "object",
+  fields: [
+    defineField({
+      name: "tool",
+      type: "string",
+      title: "Tool",
+      description: "Tools are managed in src/lib/tools.ts. Add a new tool there first, then type its id here.",
+      initialValue: "hostinger",
+      options: { list: TOOL_OPTIONS },
+      validation: (r) => r.required(),
+    }),
+  ],
+  preview: { select: { title: "tool" }, prepare: ({ title }) => ({ title: `Tool card: ${title}` }) },
 });
 
 export const callout = defineType({

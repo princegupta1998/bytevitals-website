@@ -17,7 +17,9 @@ export default function HeroOrb() {
         const c = ref.current;
         const hero = c?.closest("section");
         if (cancelled || !c || !hero) return;
-        cleanup = startOrb(c, hero as HTMLElement, ScrollTrigger);
+        const stop = startOrb(c, hero as HTMLElement, ScrollTrigger);
+        if (!stop) return; // no GPU acceleration: keep the static background
+        cleanup = stop;
         setOn(true);
       });
     };

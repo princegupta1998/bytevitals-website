@@ -193,3 +193,20 @@ next.config.ts         security headers and redirects
 - Animations: GSAP (with ScrollTrigger and SplitText) and Lenis. All scroll animations are declared with `data-anim` attributes and created in page order, so pinned sections never throw off later animations.
 - Visitors with "reduce motion" enabled get a calm, static version.
 - If JavaScript fails to load, all content is still shown after 5 seconds.
+
+### Website assistant (chat)
+A free chat assistant (no AI API, no running cost) answers from the site's own content:
+services, prices, plans, hosting and FAQs in `src/lib/`. When you change a price or FAQ, its answers update too.
+- Teach it something new: add an entry to `EXTRA` in `src/lib/chat-kb.ts`.
+- If it isn't sure, it says so and offers a contact form that emails the lead (same as the contact form), plus WhatsApp and email.
+- It loads only when someone clicks "Ask us", so it doesn't slow pages down.
+- Any link or button with `data-open-chat` opens it.
+
+### Recommended tools and Hostinger referral
+- All tools live in `src/lib/tools.ts` and appear on `/tools`, in blog guides (block `{ t: "tool", id: "hostinger" }`, or "Recommended tool" in Sanity) and in the chat.
+- Referral/affiliate links go through `/go/<id>` (e.g. `/go/hostinger`), are marked `rel="sponsored nofollow"` and are kept out of Google.
+- To change the Hostinger link, edit `affiliateUrl` in `src/lib/tools.ts`, or set `HOSTINGER_AFFILIATE_URL` in Vercel.
+- Never buy through your own referral link: that breaks Hostinger's terms.
+
+### Website hosting plan
+The yearly hosting plan (₹1,500 / $25 / £20) is `hostingPlan` in `src/lib/content.ts`. Edit the feature list there to match exactly what you provide.

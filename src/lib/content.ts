@@ -139,6 +139,27 @@ export const plans: Plan[] = [
   },
 ];
 
+/**
+ * Yearly hosting for small websites (one site per plan).
+ * Edit the feature list to match exactly what you provide.
+ */
+export const hostingPlan = {
+  name: "Website hosting",
+  for: "For small business websites that don't need a full hosting plan of their own.",
+  usd: "$25",
+  gbp: "£20",
+  inr: "₹1,500",
+  per: "/year",
+  features: [
+    "Hosting for one website",
+    "Free SSL certificate (https)",
+    "Set up, or moved from your old host, by us",
+    "Renewal reminders and support on WhatsApp or email",
+  ],
+  note: "Want backups, updates and monitoring too? Add a Care plan. Need a bigger site or your own account? See our recommended hosting.",
+  cta: "Host my website",
+};
+
 export const models = [
   { tag: "One-time", once: true, title: "Project", text: "A website, store, logo or audit at a fixed price." },
   { tag: "Monthly", once: false, title: "Managed services", text: "Store management, care, SEO and content." },
@@ -164,6 +185,7 @@ export const pricingFaqs: Faq[] = [
   { q: "Is there a minimum contract?", a: "Care and Store Manager plans have a 3-month minimum. SEO plans have a 6-month minimum because results take time. After that, everything is month to month." },
   { q: "Do you offer annual billing?", a: "Yes. Pay annually and get 2 months free on any monthly plan." },
   { q: "What payment methods do you accept?", a: "Bank transfer, UPI (India), Wise and major credit cards." },
+  { q: "Do you host websites?", a: "Yes. Our Website hosting plan is ₹1,500 a year ($25 for international clients) for one small website, set up by us. If you'd rather own your hosting account, we recommend a provider and set it up for you." },
 ];
 
 export const agencyFaqs: Faq[] = [
