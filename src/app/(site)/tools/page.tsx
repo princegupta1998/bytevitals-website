@@ -31,7 +31,7 @@ export default function ToolsPage() {
         title="The tools we use and recommend"
         sub="Hosting, store platforms and free tools we trust on client projects, with honest notes on who each one is right for."
       />
-      <section className="sec light-sec" data-theme="light" style={{ paddingTop: 0 }}>
+      <section className="sec light-sec" data-theme="light" style={{ paddingTop: "clamp(48px, 6vw, 80px)" }}>
         <div className="c">
           <aside className="disclosure" aria-label="Affiliate disclosure">
             <p><b>How we make money from this page:</b> some links are affiliate or referral links. If you buy through them, we may earn a reward at no extra cost to you, and some give you a discount. It never changes what we recommend, and we only list tools we use on real projects. Affiliate links are labelled.</p>
