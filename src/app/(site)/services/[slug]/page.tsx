@@ -100,7 +100,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
             <p className="sub" style={{ marginTop: 16 }}>Clear scope, no surprises. Here&apos;s what&apos;s covered in a typical {s.name} project.</p>
             <div className="bestfor">{s.tags.map((t) => <span key={t}>{t}</span>)}</div>
           </div>
-          <ul className="checklist" data-anim="stagger" style={{ gridTemplateColumns: "1fr" }}>
+          <ul className="checklist inc-card" data-anim="stagger" aria-label={`Included in ${s.name}`}>
             {s.included.map((i) => <li key={i}>{i}</li>)}
           </ul>
         </div>

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { answer, greeting, type ChatLink, type Reply } from "@/lib/chat-kb";
 import { site, whatsappLink } from "@/lib/site";
 import { LEAD_SERVICES } from "@/lib/lead-options";
+import { Monogram } from "@/components/Logo";
 
 type Msg = { id: number; from: "bot" | "me"; text: string; reply?: Reply };
 type Cur = "usd" | "gbp" | "inr";
@@ -51,8 +52,15 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
   const wa = whatsappLink("Hi ByteVitals, I have a question about a project.");
 
   useEffect(() => { save(msgs, service); }, [msgs, service]);
+  // Keep the newest message in view. Wait a frame so the reply, its links and chips are laid out first.
   useEffect(() => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
+    const id = requestAnimationFrame(() => {
+      const el = logRef.current;
+      if (!el) return;
+      const far = el.scrollHeight - el.clientHeight - el.scrollTop > 900;
+      el.scrollTo({ top: el.scrollHeight, behavior: far ? "auto" : "smooth" });
+    });
+    return () => cancelAnimationFrame(id);
   }, [msgs, typing, lead]);
   useEffect(() => { inputRef.current?.focus({ preventScroll: true }); }, []);
   useEffect(() => {
@@ -84,6 +92,11 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
   async function sendLead(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    const name = String(f.get("name") || "").trim();
+    const email = String(f.get("email") || "").trim();
+    // Check in the browser first: instant feedback, no wasted request.
+    if (!name) { setLeadError("Please enter your name."); (e.currentTarget.elements.namedItem("name") as HTMLInputElement)?.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { setLeadError("Please enter a valid email address."); (e.currentTarget.elements.namedItem("email") as HTMLInputElement)?.focus(); return; }
     setLead("sending");
     setLeadError("");
     try {
@@ -92,8 +105,8 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kind: "contact",
-          name: String(f.get("name") || ""),
-          email: String(f.get("email") || ""),
+          name,
+          email,
           message: [String(f.get("message") || ""), askedSoFar && `\nAsked the website assistant:\n${askedSoFar}`].filter(Boolean).join("\n").slice(0, 2900),
           service: service && (LEAD_SERVICES as readonly string[]).includes(service) ? service : "Not sure yet",
           page: `Chat assistant: ${location.pathname}`.slice(0, 200),
@@ -121,9 +134,10 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
   const last = msgs[msgs.length - 1];
 
   return (
-    <div id="bv-chat" className="bvc" role="dialog" aria-label="ByteVitals assistant" ref={panelRef}>
+    <div id="bv-chat" className="bvc" role="dialog" aria-label="ByteVitals assistant" ref={panelRef} data-lenis-prevent="">
+      {/* data-lenis-prevent: the page's smooth scroll (desktop) must not capture wheel or touch scrolling inside the chat. */}
       <div className="bvc-head">
-        <span className="bvc-av" aria-hidden="true">BV</span>
+        <Monogram className="bvc-av" tile="#3D4BFF" />
         <div className="bvc-title">
           <b>ByteVitals assistant</b>
           <small>Answers from our website. A person replies within {site.replyTime}.</small>
@@ -137,8 +151,9 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="bvc-log" ref={logRef} role="log" aria-live="polite" aria-relevant="additions">
-        {msgs.map((m) => (
+        {msgs.map((m, i) => (
           <div key={m.id} className={`bvc-m ${m.from}`}>
+            {m.from === "bot" && msgs[i - 1]?.from !== "bot" && <Monogram className="bvc-mini" tile="#3D4BFF" />}
             <p>{m.text}</p>
             {m.from === "bot" && m.reply?.links && (
               <div className="bvc-links">{m.reply.links.map((l) => <LinkBtn key={l.href} l={l} onNavigate={onClose} />)}</div>

@@ -92,7 +92,7 @@ export default function WorkExplorer() {
                         <Image src={mediaOf(p.id)!.shot} width={mediaOf(p.id)!.w} height={mediaOf(p.id)!.h} sizes="120px" alt="" />
                       </span>
                     )}
-                    <span className="wx-name"><ClientLogo p={p} size="sm" />{p.name}</span>
+                    <span className="wx-name"><ClientLogo p={p} size="sm" /><span className="wx-name-t">{p.name}</span></span>
                     <span className="wx-about">{p.about}</span>
                     <span className="wx-meta">
                       <span className={`pf-tag pf-${p.platform.toLowerCase()}`}>{p.platform}</span>

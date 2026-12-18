@@ -3,11 +3,12 @@ import { techLogos } from "@/lib/tech-logos";
 import { isAffiliate, toolHref, type Tool } from "@/lib/tools";
 import { TechMark } from "./Logos";
 import Icon from "./Icon";
+import { Monogram } from "./Logo";
 
 /** Mark for a tool: Simple Icons logo when available, otherwise the first letter. */
 function Mark({ t }: { t: Tool }) {
   const logo = t.logo ? techLogos.find((l) => l.slug === t.logo) : undefined;
-  if (t.internal) return <span className="tc-mark tc-own" aria-hidden="true">BV</span>;
+  if (t.internal) return <Monogram className="tc-mono" tile="#3D4BFF" />;
   return <span className="tc-mark" aria-hidden="true">{logo ? <TechMark t={logo} size={26} /> : t.name.charAt(0)}</span>;
 }
 

@@ -708,13 +708,13 @@ html,body{overflow-x:hidden}
 .bvc{position:fixed;right:20px;bottom:84px;z-index:600;width:min(390px,calc(100vw - 40px));height:min(620px,calc(100dvh - 120px));display:flex;flex-direction:column;border-radius:24px;background:var(--paper);color:var(--void);box-shadow:0 40px 90px -30px rgba(5,6,26,.5),0 0 0 1px var(--line);overflow:hidden;animation:bvcIn .35s var(--ease)}
 @keyframes bvcIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 .bvc-head{display:flex;align-items:center;gap:12px;padding:14px 12px 14px 16px;background:var(--void);color:#fff}
-.bvc-av{flex:none;width:38px;height:38px;border-radius:12px;background:var(--volt);display:grid;place-items:center;font-weight:700;font-size:13px}
+.bvc-av{flex:none;width:40px;height:40px;display:block}
 .bvc-title{flex:1;min-width:0}
 .bvc-title b{display:block;font-size:15px}
 .bvc-title small{display:block;font-size:12px;color:var(--fog);line-height:1.35}
 .bvc-x{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--fog)}
 .bvc-x:hover{background:var(--void-3);color:#fff}
-.bvc-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bvc-log{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;gap:10px}
 .bvc-m{max-width:88%;font-size:14.5px;line-height:1.5}
 .bvc-m p{white-space:pre-line;padding:10px 14px;border-radius:18px;overflow-wrap:anywhere}
 .bvc-m.bot p{background:var(--bone);border-bottom-left-radius:6px}
@@ -761,3 +761,34 @@ html,body{overflow-x:hidden}
 html.io [data-anim="fade"],html.io [data-anim="lines"],html.io [data-anim="stagger"]>*{transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--i,0) * 70ms)}
 html.io [data-anim="fade"]:not(.in),html.io [data-anim="lines"]:not(.in),html.io [data-anim="stagger"]:not(.in)>*{opacity:0;transform:translateY(24px)}
 @media (prefers-reduced-motion:reduce){html.io [data-anim]:not(.in),html.io [data-anim]:not(.in)>*{opacity:1!important;transform:none!important}}
+
+/* assistant avatar beside the first reply of each group */
+.bvc-m.bot{position:relative;padding-left:34px}
+.bvc-mini{position:absolute;left:0;top:2px;width:26px;height:26px}
+.bvc-m.bot.bvc-typing{padding:14px 16px;margin-left:34px}
+.tc-mono{flex:none;width:48px;height:48px;display:block}
+
+/* ---------- "What's included" card (service pages) ---------- */
+.checklist.inc-card{grid-template-columns:minmax(0,1fr);gap:0;background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:10px 32px}
+.inc-card li{align-items:center;gap:16px;padding:19px 0;font-size:17px;line-height:1.45;border-top:1px solid var(--line)}
+.inc-card li:first-child{border-top:0}
+.inc-card li::before{width:26px;height:26px;margin-top:0;border-radius:8px;background-size:15px}
+@media (max-width:640px){.checklist.inc-card{padding:4px 20px;border-radius:22px}.inc-card li{font-size:16px;padding:15px 0;gap:13px;align-items:flex-start}.inc-card li::before{width:22px;height:22px;margin-top:1px;background-size:13px}}
+
+/* ---------- Client logo wall: one consistent style ---------- */
+.lt img{max-width:none;max-height:none}
+.lt-lg{width:176px;height:88px;padding:0}
+.lt-name{font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--void);background:#fff;padding:0 16px;text-align:center;line-height:1.15}
+/* the old text-marquee separators and spacing must not apply to logo tiles */
+.clients-track .lt{display:inline-grid;place-items:center;padding:0;gap:0;opacity:1;font-size:17px}
+.clients-track .lt::after{content:none}
+/* calm, uniform strip: soft grey logos, full colour on hover */
+.clients-track .lt img{filter:grayscale(1) contrast(1.1);opacity:.62;transition:filter .4s,opacity .4s}
+.clients-track .lt:hover img{filter:none;opacity:1}
+.clients-track .lt-name{color:#4A4E66}
+@media (hover:none){.clients-track .lt img{opacity:.7}}
+
+/* Work rows: long client names wrap inside their own column */
+.wx-row{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto 44px}
+.wx-name{min-width:0;font-size:clamp(19px,1.7vw,24px)}
+.wx-name-t{min-width:0;overflow-wrap:break-word}
