@@ -1,6 +1,5 @@
+# ByteVitals website
 
-<<<<<<< HEAD
-=======
 Production website for ByteVitals, built with **Next.js 16 (App Router)**, **React 19** and **TypeScript**.
 Every page is pre-rendered as static HTML for speed and SEO. Only the lead form runs on the server.
 
@@ -194,4 +193,3 @@ next.config.ts         security headers and redirects
 - Animations: GSAP (with ScrollTrigger and SplitText) and Lenis. All scroll animations are declared with `data-anim` attributes and created in page order, so pinned sections never throw off later animations.
 - Visitors with "reduce motion" enabled get a calm, static version.
 - If JavaScript fails to load, all content is still shown after 5 seconds.
->>>>>>> 958f5e1 (Real project screenshots, logos, new pricing, SEO)

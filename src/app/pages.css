@@ -579,3 +579,12 @@ a:hover .sp-phone{transform:translateY(-10px) rotate(-1.5deg)}
 
 /* White-label: international proof cards with logos */
 .intl a .lt{margin-bottom:8px}
+
+/* ---------- No sideways scrolling on real phones ----------
+   iOS Safari lets you pan into content that is clipped only by body{overflow-x:hidden}.
+   Setting overflow-x:hidden on html as well as body stops that. (Safari ignores "clip" here, so don't use it.) */
+html,body{overflow-x:hidden}
+/* The desktop Services dropdown can't be opened below 1100px (the phone menu is used), so don't lay it out. */
+@media (max-width:1100px){.mega{display:none}}
+/* Wide tables scroll inside their own box instead of pushing the page sideways. */
+.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
