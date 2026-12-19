@@ -17,7 +17,7 @@ export const site = {
     "ByteVitals is a web development and SEO agency. We build Shopify and WordPress websites, manage online stores every month, and grow traffic with SEO, AI search optimization and human-written content.",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@bytevitals.com",
   /** WhatsApp number in international format without + or spaces, e.g. 919876543210. Leave empty to hide WhatsApp buttons. */
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "",
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "919315017018",
   /** Booking link (Calendly, Cal.com, Google Calendar). Leave empty to send people to the contact page. */
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || "",
   address: {
@@ -41,6 +41,16 @@ export const site = {
     { value: 48, suffix: " hrs", label: "To deliver your free audit" },
   ],
 } as const;
+
+/** Where this visitor came from (e.g. "adsthumb-uae-1" from a poster's QR code), for lead emails. */
+export function leadSource(): string {
+  try {
+    const r = sessionStorage.getItem("bv_ref");
+    return r ? ` | source: ${r}` : "";
+  } catch {
+    return "";
+  }
+}
 
 export function whatsappLink(text = "Hi ByteVitals, I'd like to talk about a project.") {
   if (!site.whatsapp) return "";

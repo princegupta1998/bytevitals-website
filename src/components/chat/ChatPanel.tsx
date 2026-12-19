@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { answer, greeting, type ChatLink, type Reply } from "@/lib/chat-kb";
-import { site, whatsappLink } from "@/lib/site";
+import { leadSource, site, whatsappLink } from "@/lib/site";
 import { LEAD_SERVICES } from "@/lib/lead-options";
 import { Monogram } from "@/components/Logo";
 
@@ -109,7 +109,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
           email,
           message: [String(f.get("message") || ""), askedSoFar && `\nAsked the website assistant:\n${askedSoFar}`].filter(Boolean).join("\n").slice(0, 2900),
           service: service && (LEAD_SERVICES as readonly string[]).includes(service) ? service : "Not sure yet",
-          page: `Chat assistant: ${location.pathname}`.slice(0, 200),
+          page: `Chat assistant: ${location.pathname}${leadSource()}`.slice(0, 200),
           company_site: String(f.get("company_site") || ""),
         }),
       });

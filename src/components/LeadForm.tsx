@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LEAD_SERVICES, LEAD_TYPES } from "@/lib/lead-options";
 import Icon from "./Icon";
-import { site, whatsappLink } from "@/lib/site";
+import { site, whatsappLink, leadSource } from "@/lib/site";
 
 type Kind = "audit" | "contact";
 type Errors = Partial<Record<string, string>>;
@@ -52,7 +52,7 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, kind, page: window.location.pathname }),
+        body: JSON.stringify({ ...data, kind, page: (window.location.pathname + leadSource()).slice(0, 200) }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok) { setSent({ email: data.email || "", website: data.website || "" }); setStatus("done"); return; }

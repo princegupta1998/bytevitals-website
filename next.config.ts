@@ -77,6 +77,8 @@ const nextConfig: NextConfig = {
       { source: "/services/seo", destination: "/services/seo-ai-search", permanent: true },
       { source: "/agencies", destination: "/white-label", permanent: true },
       { source: "/audit", destination: "/free-audit", permanent: true },
+      // Short address for posters and ads (query strings like ?ref=... are kept).
+      { source: "/quote", destination: "/contact", permanent: false },
     ];
   },
 };
