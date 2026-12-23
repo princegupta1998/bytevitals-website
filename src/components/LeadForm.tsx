@@ -50,9 +50,10 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
     setServerMsg("");
     try {
       const res = await fetch("/api/lead", {
+        referrerPolicy: "no-referrer",
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, kind, page: (window.location.pathname + leadSource()).slice(0, 200) }),
+        body: JSON.stringify({ ...data, kind, page: kind === "audit" ? "/free-audit" : "/contact", source: leadSource() }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok) { setSent({ email: data.email || "", website: data.website || "" }); setStatus("done"); return; }

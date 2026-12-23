@@ -42,11 +42,19 @@ export const site = {
   ],
 } as const;
 
-/** Where this visitor came from (e.g. "adsthumb-uae-1" from a poster's QR code), for lead emails. */
-export function leadSource(): string {
+// Shared by the landing script, both lead clients and the email endpoint.
+export const leadChannels = ["instagram", "google-business", "adsthumb-uae-1"];
+
+export function leadChannel(value: string | null) {
+  const ref = value?.trim().toLowerCase();
+  return ref && leadChannels.includes(ref) ? ref : "";
+}
+
+export function leadSource() {
+  const current = new URLSearchParams(location.search).get("ref");
+  if (current) return leadChannel(current);
   try {
-    const r = sessionStorage.getItem("bv_ref");
-    return r ? ` | source: ${r}` : "";
+    return leadChannel(sessionStorage.getItem("bv_ref"));
   } catch {
     return "";
   }

@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 import { leadSchema } from "@/lib/lead-schema";
-import { site } from "@/lib/site";
+import { leadChannel, site } from "@/lib/site";
 
 /**
  * Lead form endpoint.
@@ -82,6 +82,13 @@ export async function POST(req: Request) {
     return Response.json({ message: `Our form is being set up. Please email ${site.email} instead.` }, { status: 503 });
   }
 
+  // Older tabs still append the source to the page. Never echo arbitrary paths or tags.
+  const [page, legacySource] = lead.page.split(" | source: ");
+  const channel = leadChannel(lead.source || legacySource || "");
+  const entry = page === "Chat assistant" || page.startsWith("Chat assistant: ")
+    ? "Chat assistant"
+    : lead.kind === "audit" ? "/free-audit" : "/contact";
+
   const rows: [string, string][] = [
     ["Type", lead.kind === "audit" ? "Free audit request" : "Contact enquiry"],
     ["Name", lead.name],
@@ -90,7 +97,8 @@ export async function POST(req: Request) {
     ["I'm a", lead.type],
     ["Service", lead.kind === "contact" ? lead.service : ""],
     ["Budget", lead.budget],
-    ["Page", lead.page],
+    ["Page", entry],
+    ["Source", channel],
   ];
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#05061A">
     <h2 style="margin:0 0 16px">New ${lead.kind === "audit" ? "audit request" : "enquiry"} from the website</h2>
@@ -113,7 +121,7 @@ export async function POST(req: Request) {
 
   try {
     const resend = new Resend(apiKey);
-    const { error } = await resend.emails.send({
+    const { data, error } = await resend.emails.send({
       from,
       to: [to],
       replyTo: lead.email,
@@ -121,8 +129,8 @@ export async function POST(req: Request) {
       html,
       text,
     });
-    if (error) {
-      console.error("[lead] email provider error:", error.name);
+    if (error || !data?.id) {
+      console.error("[lead] email provider error:", error?.name || "missing message ID");
       return Response.json({ message: `Couldn't send right now. Please email ${site.email}.` }, { status: 502 });
     }
   } catch {
@@ -130,7 +138,7 @@ export async function POST(req: Request) {
     return Response.json({ message: `Couldn't send right now. Please email ${site.email}.` }, { status: 502 });
   }
 
-  return Response.json({ ok: true });
+  return Response.json({ ok: true, accepted: true });
 }
 
 export function GET() {

@@ -101,6 +101,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
     setLeadError("");
     try {
       const res = await fetch("/api/lead", {
+        referrerPolicy: "no-referrer",
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -109,7 +110,8 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
           email,
           message: [String(f.get("message") || ""), askedSoFar && `\nAsked the website assistant:\n${askedSoFar}`].filter(Boolean).join("\n").slice(0, 2900),
           service: service && (LEAD_SERVICES as readonly string[]).includes(service) ? service : "Not sure yet",
-          page: `Chat assistant: ${location.pathname}${leadSource()}`.slice(0, 200),
+          page: "Chat assistant",
+          source: leadSource(),
           company_site: String(f.get("company_site") || ""),
         }),
       });
