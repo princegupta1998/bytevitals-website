@@ -66,6 +66,23 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/((?!studio).*)", headers: securityHeaders },
+      // Only the empty, opt-in analytics document can load the Google tag.
+      {
+        source: "/analytics-frame.html",
+        headers: [
+          { key: "Content-Security-Policy", value: [
+            "default-src 'none'",
+            "script-src https://www.googletagmanager.com",
+            "connect-src https://www.google-analytics.com https://region1.google-analytics.com",
+            "img-src https://www.google-analytics.com https://region1.google-analytics.com",
+            "frame-ancestors 'self'",
+            "base-uri 'none'",
+          ].join("; ") },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
       { source: "/studio/:path*", headers: [...baseHeaders, { key: "Content-Security-Policy", value: studioCsp }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/studio", headers: [...baseHeaders, { key: "Content-Security-Policy", value: studioCsp }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/fonts/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },

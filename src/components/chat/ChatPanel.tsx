@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { answer, greeting, type ChatLink, type Reply } from "@/lib/chat-kb";
+import { acceptedLead } from "@/lib/analytics";
 import { leadSource, site, whatsappLink } from "@/lib/site";
 import { LEAD_SERVICES } from "@/lib/lead-options";
 import { Monogram } from "@/components/Logo";
@@ -119,6 +120,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
         const j = await res.json().catch(() => ({}));
         throw new Error(j?.errors?.email || j?.errors?.name || j?.message || "Something went wrong.");
       }
+      acceptedLead(await res.json().catch(() => null), "chat");
       setLead("sent");
       setMsgs((m) => [...m, { id: nextId++, from: "bot", text: `Thanks! The team will reply by email within ${site.replyTime}.` }]);
     } catch (err) {
