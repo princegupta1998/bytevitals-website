@@ -75,7 +75,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       date: p.date,
       updated: p.updated,
       author: p.author,
-      image: image.url,
+      image,
       section: p.category.title,
     }),
   ];
