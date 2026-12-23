@@ -69,7 +69,7 @@ const nextConfig: NextConfig = {
       { source: "/studio/:path*", headers: [...baseHeaders, { key: "Content-Security-Policy", value: studioCsp }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/studio", headers: [...baseHeaders, { key: "Content-Security-Policy", value: studioCsp }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/fonts/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
-      { source: "/(og.jpg|icon-192.png|icon-512.png)", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
+      { source: "/(og.jpg|icon-192.png|icon-512.png|favicon.ico|icon.svg|apple-icon.png)", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
     ];
   },
   async redirects() {
