@@ -146,7 +146,7 @@ export const articleSchema = (p: {
   date: string;
   updated?: string;
   author: BlogAuthor;
-  image?: string;
+  image?: Img;
   section?: string;
 }) => {
   const isTeam = p.author.name.startsWith(site.name);
@@ -172,7 +172,12 @@ export const articleSchema = (p: {
           worksFor: { "@id": ORG_ID },
         },
     publisher: { "@id": ORG_ID },
-    image: { "@type": "ImageObject", url: abs(p.image || "/og.jpg"), width: 1200, height: 630 },
+    image: {
+      "@type": "ImageObject",
+      url: abs(p.image?.url || ogImage.url),
+      width: p.image?.width ?? ogImage.width,
+      height: p.image?.height ?? ogImage.height,
+    },
   };
 };
 
