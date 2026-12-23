@@ -7,20 +7,22 @@ import styles from "./AnalyticsChoice.module.css";
 
 export default function AnalyticsChoice() {
   const path = usePathname();
+  const [enabled, setEnabled] = useState(false);
   const [open, setOpen] = useState(false);
   const [allowed, setAllowed] = useState(false);
   const control = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (analyticsEnabled) return watchChoice((choice) => {
+    if (analyticsEnabled()) return watchChoice((choice) => {
+      setEnabled(true);
       setAllowed(choice === "accepted");
       setOpen(choice === null);
     });
   }, []);
   useEffect(() => { pageView(); }, [path]);
 
-  if (!analyticsEnabled) return null;
+  if (!enabled) return null;
   function decide(accept: boolean) {
     choose(accept ? "accepted" : "declined");
     setAllowed(accept);

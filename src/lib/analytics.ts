@@ -1,7 +1,12 @@
 import { leadSource, site } from "./site";
 
 const id = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
-export const analyticsEnabled = /^G-[A-Z0-9]{10}$/.test(id);
+const canonicalOrigin = "https://www.bytevitals.com";
+
+export function analyticsEnabled() {
+  return /^G-[A-Z0-9]{10}$/.test(id) && typeof window !== "undefined" &&
+    window.location.origin === canonicalOrigin && window.top === window.self;
+}
 const preference = "bv_analytics";
 type Choice = "accepted" | "declined";
 type EventName = "page_view" | "contact_click" | "generate_lead";
@@ -38,7 +43,7 @@ function event(name: EventName, channel?: Channel) {
   }
   const ref = leadSource();
   const args = ["event", name, {
-    send_to: id, page_location: site.url + path, page_referrer: "", page_title: path,
+    send_to: id, page_location: canonicalOrigin + path, page_referrer: "", page_title: path,
     ...(channel && { channel }),
     ...(ref && { acquisition_channel: ref === "adsthumb-uae-1" ? "poster" : ref }),
   }];
@@ -67,7 +72,7 @@ function contactClick(e: MouseEvent) {
 }
 
 function start() {
-  if (!analyticsEnabled || frame) return;
+  if (!analyticsEnabled() || frame) return;
   const el = document.createElement("iframe");
   frame = el;
   el.hidden = true;
@@ -75,7 +80,7 @@ function start() {
   el.referrerPolicy = "no-referrer";
   el.src = "/analytics-frame.html";
   el.onload = () => {
-    if (frame !== el || !el.contentWindow || !el.contentDocument) return;
+    if (!analyticsEnabled() || frame !== el || !el.contentWindow || !el.contentDocument) return;
     const w = el.contentWindow as Window & { dataLayer: unknown[] };
     w.dataLayer = [];
     // gtag consumes Arguments objects, not arrays.
@@ -88,7 +93,7 @@ function start() {
     send("config", id, {
       send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
       cookie_domain: "none", cookie_prefix: "bvga", cookie_flags: "SameSite=Lax;Secure",
-      page_location: site.url + safePath(), page_referrer: "", page_title: safePath(),
+      page_location: canonicalOrigin + safePath(), page_referrer: "", page_title: safePath(),
       ignore_referrer: true, linker: { domains: [], accept_incoming: false },
     });
     for (const args of pending) send(...args);
