@@ -8,7 +8,7 @@ export const metadata: Metadata = pageMeta({ title: "Privacy Policy", descriptio
 export default function PrivacyPage() {
   return (
     <>
-      <PageHero crumbs={[{ name: "Privacy policy", path: "/privacy" }]} title="Privacy policy" sub="Last updated: 16 December 2026" />
+      <PageHero crumbs={[{ name: "Privacy policy", path: "/privacy" }]} title="Privacy policy" sub="Last updated: 23 December 2026" />
       <section className="sec light-sec" data-theme="light">
         <div className="c legal-text">
           <p>This policy explains how {site.legalName} (&quot;ByteVitals&quot;, &quot;we&quot;) collects and uses personal information when you visit this website or contact us. We keep it short and plain.</p>
@@ -16,6 +16,9 @@ export default function PrivacyPage() {
           <ul>
             <li><b>Information you send us:</b> your name, email, website address, company type, budget and message when you use our forms or email us.</li>
             <li><b>Usage data:</b> anonymous, aggregated information about how the site is used (pages visited, device type, approximate country), collected through privacy-friendly analytics that do not use advertising cookies.</li>
+            <li><b>Lead sources:</b> if you follow a tagged link, we may remember a recognized campaign label in this tab and include it in the enquiry email.</li>
+            <li><b>Optional Google Analytics 4:</b> if you accept, Google uses analytics cookies and a browser identifier to help us understand visits, contact clicks and enquiries accepted by our email provider. We send page paths or sections, interaction types and broad campaign labels, without form contents, contact destinations or URL queries. We do not use this for advertising.</li>
+            <li><b>Analytics choices:</b> when optional analytics is available, use Privacy settings in the footer to accept, decline or withdraw at any time. We remember your choice in this browser when storage is available. Withdrawal stops future collection and clears our accessible Google Analytics cookies. It does not erase data already sent. You can still use our forms if you decline.</li>
             <li><b>Preference cookie:</b> a cookie named <code>bv_cur</code> that remembers whether you prefer prices in USD, GBP or INR.</li>
           </ul>
           <h2>How we use it</h2>

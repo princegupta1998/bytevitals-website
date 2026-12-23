@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LEAD_SERVICES, LEAD_TYPES } from "@/lib/lead-options";
 import Icon from "./Icon";
+import { acceptedLead } from "@/lib/analytics";
 import { site, whatsappLink, leadSource } from "@/lib/site";
 
 type Kind = "audit" | "contact";
@@ -56,7 +57,12 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
         body: JSON.stringify({ ...data, kind, page: kind === "audit" ? "/free-audit" : "/contact", source: leadSource() }),
       });
       const json = await res.json().catch(() => ({}));
-      if (res.ok) { setSent({ email: data.email || "", website: data.website || "" }); setStatus("done"); return; }
+      if (res.ok) {
+        acceptedLead(json, kind);
+        setSent({ email: data.email || "", website: data.website || "" });
+        setStatus("done");
+        return;
+      }
       if (json.errors) setErrors(json.errors);
       setServerMsg(json.message || "Something went wrong. Please email us instead.");
       setStatus("error");

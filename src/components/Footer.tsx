@@ -1,3 +1,4 @@
+import AnalyticsChoice from "./AnalyticsChoice";
 import Link from "next/link";
 import { nav, site, whatsappLink } from "@/lib/site";
 import { locations } from "@/lib/content";
@@ -62,7 +63,7 @@ export default function Footer() {
         </div>
         <div className="legal">
           <span>© {year} {site.legalName}. All rights reserved.</span>
-          <div><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/sitemap.xml" prefetch={false}>Sitemap</Link></div>
+          <div style={{ flexWrap: "wrap" }}><AnalyticsChoice /><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/sitemap.xml" prefetch={false}>Sitemap</Link></div>
         </div>
       </div>
     </footer>

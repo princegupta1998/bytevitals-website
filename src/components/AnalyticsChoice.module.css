@@ -1,0 +1,32 @@
+.panel {
+  position: fixed;
+  z-index: 490;
+  left: 16px;
+  bottom: 16px;
+  width: min(390px, calc(100vw - 32px));
+  padding: 18px;
+  background: var(--paper);
+  color: var(--void);
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 8px 36px #05061a25;
+  font-size: 14px;
+  line-height: 1.45;
+  max-height: calc(100dvh - 110px);
+  overflow: auto;
+}
+.panel strong { font-size: 17px; }
+.panel p { margin: 6px 0 14px; color: var(--ink-soft); max-width: none; }
+.panel p a { text-decoration: underline; color: var(--volt-2); }
+.panel .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.actions button {
+  padding: 8px;
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 600;
+  background: var(--volt);
+  color: white;
+}
+.actions button:hover { background: var(--volt-2); }
+@media (max-width: 660px) { .panel { bottom: 86px; } }
