@@ -24,6 +24,14 @@ export const metadata: Metadata = {
   title: { default: "ByteVitals | Shopify, SEO & AI Search Agency", template: "%s | ByteVitals" },
   description: site.description,
   applicationName: site.name,
+  icons: {
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+      { url: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+    ],
+    apple: { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+  },
   authors: [{ name: site.name, url: site.url }],
   creator: site.name,
   publisher: site.name,
