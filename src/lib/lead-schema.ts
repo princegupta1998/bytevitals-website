@@ -19,6 +19,7 @@ export const leadSchema = z.object({
   service: z.enum(LEAD_SERVICES).optional().default("Not sure yet"),
   budget: z.string().trim().max(60).optional().default(""),
   message: z.string().trim().max(3000).optional().default(""),
+  source: z.string().catch(""),
   page: z.string().trim().max(200).optional().default(""),
   /** Honeypot: real people never fill this hidden field. */
   company_site: z.string().max(0).optional().default(""),
