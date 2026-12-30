@@ -21,20 +21,29 @@ const hosts = new Map([
   ["linkedin.com", "linkedin"], ["www.linkedin.com", "linkedin"],
 ]);
 
+const clickIds = new Set([
+  "gclid", "dclid", "msclkid", "gbraid", "wbraid", "gclsrc", "gad_source", "gad_campaignid",
+  "fbclid", "ttclid", "twclid", "li_fat_id", "sccid", "yclid", "epik", "rdt_cid", "click_id",
+]);
+
 export function acquisition(search: string, referrer: string) {
-  const params = new URLSearchParams(search);
-  const unique = (key: string) => {
-    const values = params.getAll(key);
-    return values.length === 1 ? values[0].trim().toLowerCase() : "";
-  };
+  // Reject ambiguous tags before choosing any source, including the referrer.
+  const tags = new Map<string, string>();
+  for (const [name, value] of new URLSearchParams(search)) {
+    const key = name.toLowerCase();
+    if (clickIds.has(key)) return {};
+    if (key !== "ref" && !key.startsWith("utm_")) continue;
+    if (tags.has(key)) return {};
+    tags.set(key, value.trim().toLowerCase());
+  }
   let source: string | undefined;
-  if (params.has("utm_source") || params.has("utm_medium")) {
-    source = campaigns.find(([key, medium]) => key === unique("utm_source") && medium === unique("utm_medium"))?.[0];
-  } else if (params.has("ref")) {
-    source = leadChannel(unique("ref"));
-  } else if (["gclid", "dclid", "msclkid", "gbraid", "wbraid"].some((key) => params.has(key))) {
-    // Never infer organic search for an unclassified advertising click.
-    return {};
+  if (tags.has("ref")) {
+    if (tags.size !== 1) return {};
+    source = leadChannel(tags.get("ref")!);
+  } else if (tags.size) {
+    source = campaigns.find(([key, medium]) =>
+      key === tags.get("utm_source") && medium === tags.get("utm_medium")
+    )?.[0];
   } else if (referrer) {
     try {
       const url = new URL(referrer);

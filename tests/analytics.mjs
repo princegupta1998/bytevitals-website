@@ -231,6 +231,35 @@ try {
   assert.equal(views().length, 5); // Only the refreshed page is new.
   await other.close();
   console.log("cross-tab consent, withdrawal and re-accept passed");
+  // Same document and same visit: toggling consent must not count a second view.
+  const initial = views();
+  const documentStart = await p.evaluate(() => performance.timeOrigin);
+  const toggle = async (choice) => {
+    await click("Privacy settings");
+    await click(choice);
+    await settle();
+  };
+  await toggle("Withdraw consent");
+  const framesLoaded = loads;
+  await toggle("Accept");
+  assert.equal(loads, framesLoaded + 1);
+  assert.deepEqual(views(), initial);
+  assert.equal(await p.evaluate(() => performance.timeOrigin), documentStart);
+
+  // A fresh visit to A counts once, even if both SPA transitions were declined.
+  await toggle("Withdraw consent");
+  const idle = [loads, hits.length];
+  for (const path of ["/about", "/contact"]) {
+    await p.locator(`footer a[href="${path}"]`).first().click();
+    await p.waitForURL(origin + path);
+    await settle();
+    assert.equal(await p.evaluate(() => performance.timeOrigin), documentStart);
+    assert.deepEqual([loads, hits.length], idle);
+  }
+  await toggle("Accept");
+  assert.deepEqual(views(), [...initial, origin + "/contact"]);
+  console.log("same-page reaccept and declined A → B → A passed");
+
   for (const [search, referer, source, medium] of [
     ["?ref=google-business", undefined, "google-business", "organic"],
     ["?ref=adsthumb-uae-1", undefined, "poster", "offline"],
@@ -244,6 +273,19 @@ try {
     ["", "https://www.google.com.example.org/private-test"],
     ["?gclid=private-test", "https://www.google.com/"],
     ["?ref=instagram&ref=private-test"],
+    ["?ref=instagram&ref=instagram"],
+    ["?ref=instagram&REF=google-business"],
+    ["?ref=instagram&utm_source=google&utm_medium=organic"],
+    ["?utm_source=instagram&utm_medium=social&ref=google-business"],
+    ["?ref=instagram&utm_campaign=private-test"],
+    ["?utm_source=instagram&utm_source=google&utm_medium=social"],
+    ["?utm_source=google&utm_medium=organic&UTM_MEDIUM=cpc"],
+    ["?utm_source=google&utm_medium=organic&gclid=private-test"],
+    ["?ref=google-business&msclkid=private-test"],
+    ["?GCLID=private-test&ref=instagram", "https://www.google.com/"],
+    ["?wbraid=&utm_source=google&utm_medium=organic"],
+    ["?fbclid=private-test", "https://www.instagram.com/"],
+    ["?utm_medium=cpc", "https://www.google.com/"],
     ["?utm_source=private-test&utm_medium=social"],
     ["?ref=private-test"],
     [""],
@@ -255,7 +297,11 @@ try {
     const hit = hits.filter((h) => h.en === "page_view").at(-1);
     assert.equal(hit.cs, source);
     assert.equal(hit.cm, medium);
+    assert.equal(hit["ep.acquisition_channel"], source);
+    assert.equal(hit.dl, origin + "/about");
   }
+  assert.equal(count("generate_lead"), 2);
+  assert.equal(count("contact_click"), 1);
   assert.deepEqual(violations, []);
   console.log(
     "sanitization and source cases passed:",
