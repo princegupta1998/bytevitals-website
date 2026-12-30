@@ -72,7 +72,7 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Content-Security-Policy", value: [
             "default-src 'none'",
-            "script-src https://www.googletagmanager.com",
+            "script-src 'self' https://www.googletagmanager.com",
             "connect-src https://www.google-analytics.com https://region1.google-analytics.com",
             "img-src https://www.google-analytics.com https://region1.google-analytics.com",
             "frame-ancestors 'self'",
