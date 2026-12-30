@@ -1,4 +1,5 @@
-import { leadSource, site } from "./site";
+import { acquisition } from "./acquisition";
+import { site } from "./site";
 
 const id = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
 const canonicalOrigin = "https://www.bytevitals.com";
@@ -14,6 +15,7 @@ type Channel = "email" | "whatsapp" | "phone" | "booking" | "audit" | "contact" 
 
 let frame: HTMLIFrameElement | undefined;
 let lastPath = "";
+let campaign: ReturnType<typeof acquisition> = {};
 let send: ((...args: unknown[]) => void) | undefined;
 let pending: unknown[][] = [];
 
@@ -41,11 +43,10 @@ function event(name: EventName, channel?: Channel) {
     if (lastPath === location.pathname) return;
     lastPath = location.pathname;
   }
-  const ref = leadSource();
   const args = ["event", name, {
     send_to: id, page_location: canonicalOrigin + path, page_referrer: "", page_title: path,
     ...(channel && { channel }),
-    ...(ref && { acquisition_channel: ref === "adsthumb-uae-1" ? "poster" : ref }),
+    ...campaign,
   }];
   // Analytics must never interrupt a successful enquiry or a contact link.
   try {
@@ -54,7 +55,10 @@ function event(name: EventName, channel?: Channel) {
   } catch { /* An extension may have blocked the tag. */ }
 }
 
-export function pageView() { event("page_view"); }
+export function pageView() {
+  if (lastPath !== location.pathname) lastPath = "";
+  event("page_view");
+}
 
 export function acceptedLead(result: unknown, channel: "audit" | "contact" | "chat") {
   if (result && typeof result === "object" && "ok" in result && result.ok === true && "accepted" in result && result.accepted === true) {
@@ -73,6 +77,10 @@ function contactClick(e: MouseEvent) {
 
 function start() {
   if (!analyticsEnabled() || frame) return;
+  // Read the landing source only after consent, even if the visitor has
+  // already followed an internal link. GA maintains its own session attribution.
+  const navigation = performance.getEntriesByType("navigation")[0];
+  campaign = acquisition(navigation ? new URL(navigation.name).search : location.search, document.referrer);
   const el = document.createElement("iframe");
   frame = el;
   el.hidden = true;
@@ -81,17 +89,17 @@ function start() {
   el.src = "/analytics-frame.html";
   el.onload = () => {
     if (!analyticsEnabled() || frame !== el || !el.contentWindow || !el.contentDocument) return;
-    const w = el.contentWindow as Window & { dataLayer: unknown[] };
-    w.dataLayer = [];
-    // gtag consumes Arguments objects, not arrays.
-    // eslint-disable-next-line prefer-rest-params
-    send = function () { w.dataLayer.push(arguments); };
+    const w = el.contentWindow as Window & { byteVitalsCommand?: (args: unknown[]) => void };
+    const command = w.byteVitalsCommand;
+    if (!command || send) return;
+    send = (...args) => command(args);
     send("consent", "default", {
       analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
     });
+    send("set", { send_page_view: false, ...campaign });
     send("js", new Date());
     send("config", id, {
-      send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+      ...campaign, send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
       cookie_domain: "none", cookie_prefix: "bvga", cookie_flags: "SameSite=Lax;Secure",
       page_location: canonicalOrigin + safePath(), page_referrer: "", page_title: safePath(),
       ignore_referrer: true, linker: { domains: [], accept_incoming: false },
@@ -114,7 +122,7 @@ function stop() {
   frame = undefined;
   send = undefined;
   pending = [];
-  lastPath = "";
+  campaign = {};
   document.removeEventListener("click", contactClick, true);
 }
 
