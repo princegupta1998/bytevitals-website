@@ -48,7 +48,15 @@ try {
   const hits = [],
     violations = [];
   const count = (name) => hits.filter((h) => h.en === name).length;
-  const settle = () => p.waitForTimeout(real ? 3000 : 400);
+  // Hydration can take longer than the duplicate-detection window. Wait for
+  // the expected hit first, then give late duplicates the full window too.
+  const settle = async (expectedViews = 0) => {
+    const deadline = Date.now() + 5000;
+    while (count("page_view") < expectedViews && Date.now() < deadline) {
+      await p.waitForTimeout(50);
+    }
+    await p.waitForTimeout(real ? 3000 : 400);
+  };
   await ctx.route("**/*", async (route) => {
     const req = route.request(),
       u = new URL(req.url());
@@ -130,7 +138,7 @@ try {
   await p.waitForSelector('iframe[title="Optional analytics"]', {
     state: "attached",
   });
-  await settle();
+  await settle(1);
   assert.deepEqual(views(), [origin + "/free-audit"]);
   assert.equal(hits.find((h) => h.en === "page_view").cs, "instagram");
   assert.equal(hits.find((h) => h.en === "page_view").cm, "social");
@@ -155,7 +163,7 @@ try {
     }),
   );
   await p.reload();
-  await settle();
+  await settle(2);
   assert.equal(views().length, 2);
   console.log("consent, refresh, isolated queue and campaign passed");
   await p.locator("form.lead-form button[type=submit]").click();
@@ -179,7 +187,7 @@ try {
   });
   await p.locator('footer a[href="/contact"]').first().click();
   await p.waitForURL("**/contact");
-  await settle();
+  await settle(3);
   assert.equal(count("contact_click"), 1);
   assert.equal(count("generate_lead"), 0);
   assert.deepEqual(views(), [
@@ -210,7 +218,7 @@ try {
   await p.keyboard.press("Escape");
   const other = await ctx.newPage();
   await other.goto(origin + "/about");
-  await settle();
+  await settle(4);
   assert.equal(views().length, 4);
   await click("Privacy settings", other);
   await click("Withdraw consent", other);
@@ -227,7 +235,7 @@ try {
   assert.equal(hits.length, before);
   await click("Privacy settings");
   await click("Accept");
-  await settle();
+  await settle(5);
   assert.equal(views().length, 5); // Only the refreshed page is new.
   await other.close();
   console.log("cross-tab consent, withdrawal and re-accept passed");
@@ -292,7 +300,7 @@ try {
   ]) {
     const previous = views().length;
     await p.goto(origin + "/about" + search, { referer });
-    await settle();
+    await settle(previous + 1);
     assert.equal(views().length, previous + 1);
     const hit = hits.filter((h) => h.en === "page_view").at(-1);
     assert.equal(hit.cs, source);
