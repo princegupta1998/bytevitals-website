@@ -6,7 +6,7 @@ const { chromium } = createRequire(import.meta.url)("playwright-core");
 const origin = "http://127.0.0.1:" + Number(process.env.TEST_PORT || 3000);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium" });
 try {
-  for (const width of [320, 375, 1440]) {
+  for (const width of [320, 375, 390, 1440]) {
     const page = await browser.newPage({
       viewport: { width, height: 812 }, isMobile: width < 600, hasTouch: width < 600,
       reducedMotion: width === 320 ? "reduce" : "no-preference", serviceWorkers: "block",
@@ -24,7 +24,19 @@ try {
       return req.url().startsWith(origin + "/") && req.method() === "GET" ? route.continue() : route.abort();
     });
 
-    await page.goto(origin + (width === 375 ? "/free-audit" : "/") + "?ref=instagram");
+    const article = "/blog/shopify-vs-woocommerce";
+    const path = width === 390 ? article : width === 375 ? "/free-audit" : "/";
+    await page.goto(origin + path + "?ref=instagram");
+    if (path === article) {
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://www.bytevitals.com" + article);
+      const prose = page.locator("article.prose");
+      await prose.getByRole("heading", { name: /Instagram or WhatsApp/ }).waitFor();
+      assert.equal(await prose.locator("table").first().locator("tbody tr").count(), 4);
+      for (const slug of ["shopify-development", "woocommerce-development"]) {
+        assert.equal(await prose.locator(`a[href="/services/${slug}"]`).count(), 1);
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
     const form = page.locator("form.lead-form");
     const submit = form.locator('button[type="submit"]');
     if (width === 375) {

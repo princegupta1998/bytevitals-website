@@ -12,7 +12,7 @@ import { toolById } from "@/lib/tools";
 
 function LocalBlock({ b }: { b: Block }) {
   switch (b.t) {
-    case "p": return <p>{b.text}</p>;
+    case "p": return <p>{b.text}{b.link && <> <Link href={b.link.href}>{b.link.label}</Link>.</>}</p>;
     case "h2": return <h2 id={slugify(b.text)}>{b.text}</h2>;
     case "h3": return <h3>{b.text}</h3>;
     case "ul": return <ul>{b.items.map((i) => <li key={i}>{i}</li>)}</ul>;
