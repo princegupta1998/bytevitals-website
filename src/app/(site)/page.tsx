@@ -57,6 +57,9 @@ export default async function Home() {
               <Link href="/free-audit" className="btn b-volt magnetic"><span className="fill" />Get a free audit<Icon name="arrow" /></Link>
               <Link href="/work" className="btn b-line"><span className="fill" />See our work</Link>
             </div>
+            <p className="store-link" data-hero-el data-hero-fade>
+              Selling through Instagram DMs? <Link href="/contact?topic=first-store#enquiry">Get a quote for your first online store</Link>
+            </p>
             <div className="assure" data-hero-el data-hero-fade>
               <span><Icon name="tick" />Reply within {site.replyTime}</span>
               <span><Icon name="tick" />{site.markets.join(", ")}</span>

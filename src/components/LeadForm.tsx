@@ -16,7 +16,17 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
   const [serverMsg, setServerMsg] = useState("");
   const [preset, setPreset] = useState({ service: "", message: "" });
   const [sent, setSent] = useState({ email: "", website: "" });
+  const formRef = useRef<HTMLFormElement>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
+
+  // Long mobile forms can put the first validation error above the viewport.
+  useEffect(() => {
+    const field = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    if (field) {
+      field.focus({ preventScroll: true });
+      field.scrollIntoView({ block: "center" });
+    }
+  }, [errors]);
 
   // Move focus to the confirmation so screen readers announce it.
   useEffect(() => { if (status === "done") doneRef.current?.focus(); }, [status]);
@@ -24,15 +34,18 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const plan = q.get("plan");
+    const topic = q.get("topic");
     const service = q.get("service");
     // eslint-disable-next-line react-hooks/set-state-in-effect -- prefill from the URL after hydration
     setPreset({
       service: service && (LEAD_SERVICES as readonly string[]).includes(service) ? service : "",
       message: plan
         ? `I'm interested in the ${plan.slice(0, 40)} plan.`
-        : q.get("topic") === "rate-card"
-          ? "Please send your agency rate card. We're an agency in (country) and need help with (Shopify / WordPress / SEO / content)."
-          : "",
+        : topic === "first-store"
+          ? "I'd like a quote for my first online store. Can you help me choose a platform and set up product pages, payments and shipping?"
+          : topic === "rate-card"
+            ? "Please send your agency rate card. We're an agency in (country) and need help with (Shopify / WordPress / SEO / content)."
+            : "",
     });
   }, []);
 
@@ -121,8 +134,14 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
   const err = (k: string) => errors[k] && <span className="err-msg" id={`${k}-err`}>{errors[k]}</span>;
 
   return (
-    <form className="lead-form" onSubmit={onSubmit} noValidate>
+    <form ref={formRef} className="lead-form" onSubmit={onSubmit} noValidate>
       <h2 className="lf-title">{title || (kind === "audit" ? "Request your free audit" : "Tell us about your project")}</h2>
+
+      {kind === "audit" && (
+        <p className="store-link">
+          No website yet? <Link href="/contact?topic=first-store#enquiry">Ask about building your first online store</Link> or <Link href="/contact#enquiry">tell us about your project</Link>.
+        </p>
+      )}
 
       {kind === "contact" && (
         <div className="row2">
@@ -130,7 +149,7 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
             <input name="name" type="text" autoComplete="name" maxLength={100} required className={errors.name ? "err" : ""} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-err" : undefined} />
             {err("name")}
           </label>
-          <label>Work email
+          <label>Email address
             <input name="email" type="email" autoComplete="email" maxLength={200} required className={errors.email ? "err" : ""} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-err" : undefined} />
             {err("email")}
           </label>
@@ -138,13 +157,13 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
       )}
 
       <label><span>Website or store URL{kind === "contact" && <span className="opt"> (optional)</span>}</span>
-        <input name="website" type="text" inputMode="url" placeholder="yourstore.com" autoComplete="url" maxLength={200} className={errors.website ? "err" : ""} aria-invalid={!!errors.website} aria-describedby={errors.website ? "website-err" : undefined} />
+        <input name="website" required={kind === "audit"} type="text" inputMode="url" placeholder="yourstore.com" autoComplete="url" maxLength={200} className={errors.website ? "err" : ""} aria-invalid={!!errors.website} aria-describedby={errors.website ? "website-err" : undefined} />
         {err("website")}
       </label>
 
       {kind === "audit" && (
-        <label>Work email
-          <input name="email" type="email" placeholder="you@company.com" autoComplete="email" maxLength={200} required className={errors.email ? "err" : ""} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-err" : undefined} />
+        <label>Email address
+          <input name="email" type="email" placeholder="you@example.com" autoComplete="email" maxLength={200} required className={errors.email ? "err" : ""} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-err" : undefined} />
           {err("email")}
         </label>
       )}
@@ -181,7 +200,7 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
 
       <label className="hp" aria-hidden="true">Leave this empty<input name="company_site" type="text" tabIndex={-1} autoComplete="off" /></label>
 
-      {serverMsg && <p className="err-msg" role="alert">{serverMsg}</p>}
+      {serverMsg && <p className="err-msg" role="alert">{serverMsg} <a href={`mailto:${site.email}`}>Email ByteVitals</a></p>}
       <button className="btn b-volt" type="submit" disabled={status === "sending"}>
         <span className="fill" />
         {status === "sending" ? "Sending..." : kind === "audit" ? "Get my free audit" : "Send message"}

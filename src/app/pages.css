@@ -135,6 +135,11 @@ main{display:block}
 .meta-row{display:flex;flex-wrap:wrap;gap:18px;margin-top:22px;font-size:14px;color:var(--fog)}
 
 /* contact */
+.store-link{font-size:15px;line-height:1.5;margin-top:18px}
+.store-link a,.lead-form .err-msg a{text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.lead-form .store-link{margin:0;color:var(--ink-soft)}
+.lead-form .store-link a{color:var(--volt-2)}
+#enquiry{scroll-margin-top:110px}
 .contact-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
 .channels{display:grid;gap:12px}
 .channel{display:flex;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px 22px;transition:border-color .3s}

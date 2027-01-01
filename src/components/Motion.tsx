@@ -104,7 +104,7 @@ export default function Motion() {
       const onClick = (e: MouseEvent) => {
         const a = (e.target as HTMLElement).closest("a");
         const href = a?.getAttribute("href") || "";
-        if (!href.startsWith("#") || href.length < 2) return;
+        if (!href.startsWith("#") || href.length < 2 || href === "#enquiry") return;
         const target = document.querySelector(href);
         if (!target) return;
         e.preventDefault();
@@ -161,7 +161,8 @@ export default function Motion() {
   /* ---------- page animations (per route, after the page is idle) ---------- */
   useEffect(() => {
     const reduce = reduceMotion();
-    window.bvLenis?.scrollTo(0, { immediate: true });
+    // Keep the contact form anchor selected by the incoming quote link.
+    if (window.location.hash !== "#enquiry") window.bvLenis?.scrollTo(0, { immediate: true });
     let cancelled = false;
     let teardown = () => {};
 
