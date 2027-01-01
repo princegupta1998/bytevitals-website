@@ -43,6 +43,7 @@ try {
   const p = await ctx.newPage();
   p.setDefaultTimeout(9000);
   let outcome = "fake",
+    autofilled = 0,
     submitted = 0,
     loads = 0;
   const hits = [],
@@ -63,15 +64,16 @@ try {
     if (u.origin === origin) {
       if (u.pathname === "/api/lead") {
         submitted++;
-        return route.fulfill({
-          status: outcome === "fail" ? 502 : 200,
-          json:
-            outcome === "fail"
-              ? { message: "mock failure" }
-              : outcome === "fake"
-                ? { ok: true }
-                : { ok: true, accepted: true },
-        });
+        if (req.postDataJSON().company_site) {
+          autofilled++;
+          return route.fulfill({ json: { ok: true } });
+        }
+        if (outcome === "fail") return route.fulfill({ status: 502, json: { message: "mock failure" } });
+        if (outcome === "empty") return route.fulfill({ status: 204 });
+        if (outcome === "invalid") return route.fulfill({ status: 200, body: "not JSON" });
+        if (outcome === "partial") return route.fulfill({ json: { accepted: true } });
+        if (outcome === "string") return route.fulfill({ json: { ok: true, accepted: "true" } });
+        return route.fulfill({ json: outcome === "fake" ? { ok: true } : { ok: true, accepted: true } });
       }
       if (req.method() !== "GET" || u.pathname.startsWith("/api/"))
         return route.abort();
@@ -168,7 +170,7 @@ try {
   console.log("consent, refresh, isolated queue and campaign passed");
   await p.locator("form.lead-form button[type=submit]").click();
   assert.equal(submitted, 0);
-  for (outcome of ["fail", "fake"]) {
+  for (outcome of ["fail", "fake", "empty", "invalid", "partial", "string"]) {
     await p.fill(".lead-form [name=email]", "private-test@example.org");
     await p.fill(".lead-form [name=website]", "private-test.example.org");
     await Promise.all([
@@ -176,6 +178,9 @@ try {
       p.locator(".lead-form button[type=submit]").click(),
     ]);
     await settle();
+    await p.locator('form.lead-form [role="alert"] a[href^="mailto:"]').waitFor();
+    assert.equal(await p.locator(".lead-done").count(), 0);
+    assert.equal(await p.inputValue(".lead-form [name=website]"), "private-test.example.org");
   }
   assert.equal(count("generate_lead"), 0);
   await p.evaluate(() => {
@@ -196,17 +201,38 @@ try {
     origin + "/contact",
   ]);
   outcome = "accepted";
+  async function simulateAutofill(selector, expectedLeads) {
+    const form = p.locator(selector);
+    const hidden = form.locator('[name="company_site"]');
+    await hidden.evaluate((input) => { input.value = "private-test"; });
+    const attempts = submitted;
+    await form.locator('button[type="submit"]').click();
+    await form.getByRole("alert").waitFor();
+    await settle();
+    assert.equal(submitted, attempts + 1);
+    assert.equal(autofilled, expectedLeads + 1);
+    assert.equal(count("generate_lead"), expectedLeads);
+    assert.equal(await hidden.inputValue(), "");
+    assert.equal(await form.locator("[name=email]").inputValue(), "private-test@example.org");
+    assert.equal(await form.locator('a[href^="mailto:"]').count(), 1);
+    assert.doesNotMatch(await form.getByRole("alert").innerText(), /spam|honeypot|company_site/i);
+    assert.equal(await p.getByText(/Thanks! The team will reply/).count(), 0);
+  }
   await p.fill("form.lead-form [name=name]", "private-test");
   await p.fill("form.lead-form [name=email]", "private-test@example.org");
   await p.fill("form.lead-form [name=message]", "private-test 123456789");
+  await simulateAutofill("form.lead-form", 0);
   await p.locator("form.lead-form button[type=submit]").click();
+  await p.locator(".lead-done").waitFor();
   await settle();
   await click("Ask a question");
   await p.fill("#chat-q", "Talk to a person");
   await p.press("#chat-q", "Enter");
   await p.fill("#cl-name", "private-test");
   await p.fill("#cl-email", "private-test@example.org");
+  await simulateAutofill("form.bvc-lead", 1);
   await p.locator("form.bvc-lead button[type=submit]").click();
+  await p.getByText(/Thanks! The team will reply/).waitFor();
   await settle();
   assert.deepEqual(
     hits.filter((h) => h.en === "generate_lead").map((h) => h["ep.channel"]),

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LEAD_SERVICES, LEAD_TYPES } from "@/lib/lead-options";
 import Icon from "./Icon";
+import { readLeadResponse } from "@/lib/lead-response";
 import { acceptedLead } from "@/lib/analytics";
 import { site, whatsappLink, leadSource } from "@/lib/site";
 
@@ -51,7 +52,8 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const data = Object.fromEntries(fd.entries()) as Record<string, string>;
     const errs: Errors = {};
     if (!/^\S+@\S+\.\S+$/.test(data.email || "")) errs.email = "Enter a valid email address";
@@ -69,15 +71,15 @@ export default function LeadForm({ kind = "audit", title, compact = false }: { k
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...data, kind, page: kind === "audit" ? "/free-audit" : "/contact", source: leadSource() }),
       });
-      const json = await res.json().catch(() => ({}));
-      if (res.ok) {
+      const json = await readLeadResponse(res, form);
+      if (json.ok) {
         acceptedLead(json, kind);
         setSent({ email: data.email || "", website: data.website || "" });
         setStatus("done");
         return;
       }
       if (json.errors) setErrors(json.errors);
-      setServerMsg(json.message || "Something went wrong. Please email us instead.");
+      setServerMsg(json.message);
       setStatus("error");
     } catch {
       setServerMsg("Couldn't send. Check your connection and try again, or email us.");

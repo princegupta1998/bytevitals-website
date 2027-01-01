@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { answer, greeting, type ChatLink, type Reply } from "@/lib/chat-kb";
+import { readLeadResponse } from "@/lib/lead-response";
 import { acceptedLead } from "@/lib/analytics";
 import { leadSource, site, whatsappLink } from "@/lib/site";
 import { LEAD_SERVICES } from "@/lib/lead-options";
@@ -92,7 +93,8 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
 
   async function sendLead(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const name = String(f.get("name") || "").trim();
     const email = String(f.get("email") || "").trim();
     // Check in the browser first: instant feedback, no wasted request.
@@ -116,11 +118,9 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
           company_site: String(f.get("company_site") || ""),
         }),
       });
-      if (!res.ok) {
-        const j = await res.json().catch(() => ({}));
-        throw new Error(j?.errors?.email || j?.errors?.name || j?.message || "Something went wrong.");
-      }
-      acceptedLead(await res.json().catch(() => null), "chat");
+      const json = await readLeadResponse(res, form);
+      if (!json.ok) throw new Error(json.errors?.email || json.errors?.name || json.message);
+      acceptedLead(json, "chat");
       setLead("sent");
       setMsgs((m) => [...m, { id: nextId++, from: "bot", text: `Thanks! The team will reply by email within ${site.replyTime}.` }]);
     } catch (err) {
