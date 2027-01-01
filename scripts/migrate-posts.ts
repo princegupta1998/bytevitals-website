@@ -29,7 +29,15 @@ const block = (text: string, style = "normal", listItem?: "bullet" | "number") =
 function toPortableText(blocks: Block[]): Record<string, unknown>[] {
   return blocks.flatMap((b): Record<string, unknown>[] => {
     switch (b.t) {
-      case "p": return [block(b.text)];
+      case "p": {
+        if (!b.link) return [block(b.text)];
+        const link = { _type: "link", _key: key(), href: b.link.href };
+        return [{
+          ...block(b.text),
+          markDefs: [link],
+          children: [span(b.text + " "), { ...span(b.link.label), marks: [link._key] }, span(".")],
+        }];
+      }
       case "h2": return [block(b.text, "h2")];
       case "h3": return [block(b.text, "h3")];
       case "ul": return b.items.map((i) => block(i, "normal", "bullet"));

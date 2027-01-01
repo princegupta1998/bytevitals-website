@@ -43,27 +43,37 @@ try {
   const p = await ctx.newPage();
   p.setDefaultTimeout(9000);
   let outcome = "fake",
+    autofilled = 0,
     submitted = 0,
     loads = 0;
   const hits = [],
     violations = [];
   const count = (name) => hits.filter((h) => h.en === name).length;
-  const settle = () => p.waitForTimeout(real ? 3000 : 400);
+  // Hydration can take longer than the duplicate-detection window. Wait for
+  // the expected hit first, then give late duplicates the full window too.
+  const settle = async (expectedViews = 0) => {
+    const deadline = Date.now() + 5000;
+    while (count("page_view") < expectedViews && Date.now() < deadline) {
+      await p.waitForTimeout(50);
+    }
+    await p.waitForTimeout(real ? 3000 : 400);
+  };
   await ctx.route("**/*", async (route) => {
     const req = route.request(),
       u = new URL(req.url());
     if (u.origin === origin) {
       if (u.pathname === "/api/lead") {
         submitted++;
-        return route.fulfill({
-          status: outcome === "fail" ? 502 : 200,
-          json:
-            outcome === "fail"
-              ? { message: "mock failure" }
-              : outcome === "fake"
-                ? { ok: true }
-                : { ok: true, accepted: true },
-        });
+        if (req.postDataJSON().company_site) {
+          autofilled++;
+          return route.fulfill({ json: { ok: true } });
+        }
+        if (outcome === "fail") return route.fulfill({ status: 502, json: { message: "mock failure" } });
+        if (outcome === "empty") return route.fulfill({ status: 204 });
+        if (outcome === "invalid") return route.fulfill({ status: 200, body: "not JSON" });
+        if (outcome === "partial") return route.fulfill({ json: { accepted: true } });
+        if (outcome === "string") return route.fulfill({ json: { ok: true, accepted: "true" } });
+        return route.fulfill({ json: outcome === "fake" ? { ok: true } : { ok: true, accepted: true } });
       }
       if (req.method() !== "GET" || u.pathname.startsWith("/api/"))
         return route.abort();
@@ -130,7 +140,7 @@ try {
   await p.waitForSelector('iframe[title="Optional analytics"]', {
     state: "attached",
   });
-  await settle();
+  await settle(1);
   assert.deepEqual(views(), [origin + "/free-audit"]);
   assert.equal(hits.find((h) => h.en === "page_view").cs, "instagram");
   assert.equal(hits.find((h) => h.en === "page_view").cm, "social");
@@ -155,12 +165,12 @@ try {
     }),
   );
   await p.reload();
-  await settle();
+  await settle(2);
   assert.equal(views().length, 2);
   console.log("consent, refresh, isolated queue and campaign passed");
   await p.locator("form.lead-form button[type=submit]").click();
   assert.equal(submitted, 0);
-  for (outcome of ["fail", "fake"]) {
+  for (outcome of ["fail", "fake", "empty", "invalid", "partial", "string"]) {
     await p.fill(".lead-form [name=email]", "private-test@example.org");
     await p.fill(".lead-form [name=website]", "private-test.example.org");
     await Promise.all([
@@ -168,6 +178,9 @@ try {
       p.locator(".lead-form button[type=submit]").click(),
     ]);
     await settle();
+    await p.locator('form.lead-form [role="alert"] a[href^="mailto:"]').waitFor();
+    assert.equal(await p.locator(".lead-done").count(), 0);
+    assert.equal(await p.inputValue(".lead-form [name=website]"), "private-test.example.org");
   }
   assert.equal(count("generate_lead"), 0);
   await p.evaluate(() => {
@@ -179,7 +192,7 @@ try {
   });
   await p.locator('footer a[href="/contact"]').first().click();
   await p.waitForURL("**/contact");
-  await settle();
+  await settle(3);
   assert.equal(count("contact_click"), 1);
   assert.equal(count("generate_lead"), 0);
   assert.deepEqual(views(), [
@@ -188,17 +201,38 @@ try {
     origin + "/contact",
   ]);
   outcome = "accepted";
+  async function simulateAutofill(selector, expectedLeads) {
+    const form = p.locator(selector);
+    const hidden = form.locator('[name="company_site"]');
+    await hidden.evaluate((input) => { input.value = "private-test"; });
+    const attempts = submitted;
+    await form.locator('button[type="submit"]').click();
+    await form.getByRole("alert").waitFor();
+    await settle();
+    assert.equal(submitted, attempts + 1);
+    assert.equal(autofilled, expectedLeads + 1);
+    assert.equal(count("generate_lead"), expectedLeads);
+    assert.equal(await hidden.inputValue(), "");
+    assert.equal(await form.locator("[name=email]").inputValue(), "private-test@example.org");
+    assert.equal(await form.locator('a[href^="mailto:"]').count(), 1);
+    assert.doesNotMatch(await form.getByRole("alert").innerText(), /spam|honeypot|company_site/i);
+    assert.equal(await p.getByText(/Thanks! The team will reply/).count(), 0);
+  }
   await p.fill("form.lead-form [name=name]", "private-test");
   await p.fill("form.lead-form [name=email]", "private-test@example.org");
   await p.fill("form.lead-form [name=message]", "private-test 123456789");
+  await simulateAutofill("form.lead-form", 0);
   await p.locator("form.lead-form button[type=submit]").click();
+  await p.locator(".lead-done").waitFor();
   await settle();
   await click("Ask a question");
   await p.fill("#chat-q", "Talk to a person");
   await p.press("#chat-q", "Enter");
   await p.fill("#cl-name", "private-test");
   await p.fill("#cl-email", "private-test@example.org");
+  await simulateAutofill("form.bvc-lead", 1);
   await p.locator("form.bvc-lead button[type=submit]").click();
+  await p.getByText(/Thanks! The team will reply/).waitFor();
   await settle();
   assert.deepEqual(
     hits.filter((h) => h.en === "generate_lead").map((h) => h["ep.channel"]),
@@ -210,7 +244,7 @@ try {
   await p.keyboard.press("Escape");
   const other = await ctx.newPage();
   await other.goto(origin + "/about");
-  await settle();
+  await settle(4);
   assert.equal(views().length, 4);
   await click("Privacy settings", other);
   await click("Withdraw consent", other);
@@ -227,7 +261,7 @@ try {
   assert.equal(hits.length, before);
   await click("Privacy settings");
   await click("Accept");
-  await settle();
+  await settle(5);
   assert.equal(views().length, 5); // Only the refreshed page is new.
   await other.close();
   console.log("cross-tab consent, withdrawal and re-accept passed");
@@ -292,7 +326,7 @@ try {
   ]) {
     const previous = views().length;
     await p.goto(origin + "/about" + search, { referer });
-    await settle();
+    await settle(previous + 1);
     assert.equal(views().length, previous + 1);
     const hit = hits.filter((h) => h.en === "page_view").at(-1);
     assert.equal(hit.cs, source);

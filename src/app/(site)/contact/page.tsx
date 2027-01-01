@@ -7,7 +7,7 @@ import { bookingLink, site, whatsappLink } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "Contact ByteVitals",
+  title: "Contact us for a website or online store quote",
   description: "Talk to ByteVitals about a new website, Shopify or WooCommerce store, SEO or content. Tell us what you need and we reply within 4 working hours.",
   path: "/contact",
 });
@@ -17,7 +17,9 @@ export default function ContactPage() {
   const book = bookingLink();
   return (
     <>
-      <PageHero crumbs={[{ name: "Contact", path: "/contact" }]} kicker="Contact" title="Let's talk about your project" sub={`Tell us what you need and a real person will reply within ${site.replyTime}.`} />
+      <PageHero crumbs={[{ name: "Contact", path: "/contact" }]} kicker="Contact" title="Let's talk about your project" sub={`Tell us what you need and a real person will reply within ${site.replyTime}.`}>
+        <p className="store-link"><a href="#enquiry">Go to the enquiry form</a> · No website required</p>
+      </PageHero>
       <section className="sec light-sec" data-theme="light">
         <div className="c contact-grid">
           <div className="channels">
@@ -28,7 +30,7 @@ export default function ContactPage() {
             <Link className="channel" href="/white-label"><span className="ic"><Icon name="globe" /></span><span><b>Agency partnership</b><span>White-label delivery under your brand</span></span></Link>
             <p className="pnote">Working hours: Monday to Saturday, 10:00 to 19:00 IST (UK mornings overlap daily). Calls for US clients are scheduled in your morning.</p>
           </div>
-          <LeadForm kind="contact" />
+          <div id="enquiry" tabIndex={-1}><LeadForm kind="contact" /></div>
         </div>
       </section>
     </>

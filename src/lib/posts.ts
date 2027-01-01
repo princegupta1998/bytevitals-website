@@ -1,5 +1,5 @@
 export type Block =
-  | { t: "p"; text: string }
+  | { t: "p"; text: string; link?: { href: `/${string}`; label: string } }
   | { t: "h2"; text: string }
   | { t: "h3"; text: string }
   | { t: "ul"; items: string[] }
@@ -100,12 +100,13 @@ export const posts: Post[] = [
     slug: "shopify-vs-woocommerce",
     cover: "/blog/shopify-vs-woocommerce.webp",
     coverAlt: "Shopify and WooCommerce logos side by side",
-    seoDescription: "Shopify vs WooCommerce compared on cost, ease of use, flexibility, SEO and speed, so you can choose the right platform for your online store.",
+    seoDescription: "Compare Shopify and WooCommerce for an Indian D2C store. Check UPI, cash on delivery, shipping, custom products and two-year costs before you choose.",
     title: "Shopify vs WooCommerce: which is right for your store?",
     description:
       "A plain-English comparison of Shopify and WooCommerce covering cost, ease of use, flexibility, SEO and speed, to help you choose the right platform for your online store.",
     category: "E-commerce",
     date: "2026-11-18",
+    updated: "2027-01-01",
     readMins: 8,
     author: "ByteVitals Engineering",
     related: ["shopify-development", "woocommerce-development"],
@@ -117,9 +118,21 @@ export const posts: Post[] = [
         "Choose Shopify if you want the simplest way to run a store, with hosting, security and updates handled for you.",
         "Choose WooCommerce if you need custom product logic, full control over your data and code, or you already run a content-heavy WordPress site.",
       ] },
+      { t: "h2", text: "Moving from Instagram or WhatsApp to a D2C store in India" },
+      { t: "p", text: "Take one order you usually handle in DMs. Say a customer wants a blue kurta in size M, with a shorter sleeve, delivered to a particular PIN code. Can they choose the right item, see the full delivery cost and pay on their phone without messaging you? Try that order on both platforms before buying a theme." },
+      { t: "p", text: "If you stock blue kurtas in size M, that combination needs its own stock count. A sleeve measurement belongs on the individual order. Ask whoever builds the store to show where your tailor will see it and what happens when the last size M sells." },
+      { t: "table", head: ["Decision", "Shopify", "WooCommerce"], rows: [
+        ["Stock and custom orders", "Use variants for size and colour. Ask for a demo of how a theme or app will collect alterations and any surcharge.", "Use variations for stock and prices. Test a product add-on for measurements or paid extras."],
+        ["UPI and cash on delivery", "Check that an available payment provider supports UPI for your business. For COD, test the manual payment process.", "Check the gateway plugin with your checkout. If you offer COD, choose which shipping methods qualify."],
+        ["Delivery and returns", "Test your shipping rates and courier integration against a local PIN code and a remote one.", "Set up shipping zones and methods. Check the rates for the same PIN codes and what buyers see outside your delivery area."],
+        ["Ownership and upkeep", "Hosting is included. Keep the store owner account and app billing under your control.", "Choose a host and keep the domain and admin accounts in your name. Agree who tests updates and restores backups."],
+      ] },
+      { t: "p", text: "For a fair two-year quote, add setup, 24 months of subscriptions or hosting, app or extension renewals and maintenance. Then price the same mix of prepaid orders, COD collections and parcels returned to origin on both quotes. Ask which gateway, platform and courier charges still apply when an order is refunded or refused." },
+      { t: "p", text: "If most orders come straight from stock and nobody on your team maintains WordPress, start with a", link: { href: "/services/shopify-development", label: "Shopify store estimate" } },
+      { t: "p", text: "If you already run WordPress and alteration prices depend on several measurements, ask for a working example of those rules before committing to", link: { href: "/services/woocommerce-development", label: "WooCommerce development" } },
       { t: "h2", text: "Side-by-side comparison" },
-      { t: "table", head: ["", "Shopify", "WooCommerce"], rows: [
-        ["Setup", "Hosted platform, ready in minutes", "Install on WordPress with your own hosting"],
+      { t: "table", head: ["Feature", "Shopify", "WooCommerce"], rows: [
+        ["Setup", "Hosting included with your plan", "Install on WordPress with your own hosting"],
         ["Running costs", "Monthly plan plus paid apps", "Hosting, premium plugins and maintenance"],
         ["Ease of use", "Very easy for non-technical teams", "Easy once set up, more settings to manage"],
         ["Flexibility", "Strong, within Shopify's rules", "Almost unlimited with custom code"],
@@ -147,11 +160,11 @@ export const posts: Post[] = [
         "Estimate two-year total costs for both options.",
         "Check if any must-have feature needs custom development.",
       ] },
-      { t: "p", text: "If you want a recommendation based on your products and plans, book a free audit call. We build on both platforms, so we'll recommend what genuinely fits." },
+      { t: "p", text: "Selling through DMs today? Tell us about one typical product, where you ship and how you collect payment. You can", link: { href: "/contact?topic=first-store#enquiry", label: "request a first-store quote without a website" } },
     ],
     faqs: [
       { q: "Is Shopify or WooCommerce better for SEO?", a: "Both can rank well. WooCommerce is slightly stronger for content-heavy stores because it runs on WordPress, while Shopify handles technical basics well by default." },
-      { q: "Can I move from WooCommerce to Shopify later?", a: "Yes. Products, customers and order history can be migrated, and 301 redirects protect your existing Google rankings." },
+      { q: "Can I move from WooCommerce to Shopify later?", a: "Yes. Check which products, customer records and orders your migration tool supports. Map old URLs to their new pages with permanent redirects and monitor search traffic after the move. Rankings can change." },
     ],
   },
   {
